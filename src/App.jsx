@@ -1,0 +1,225 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck, CalendarDays, Check, ChevronDown, HeartHandshake, Quote, ReceiptText, RotateCcw, X } from 'lucide-react'
+import { Footer, Header } from './components/Layout'
+import { Categories, emptyFilter, ProductCard, SectionTitle, ServiceCard, ServiceFilter } from './components/Catalog'
+import { Dialogs } from './components/Dialogs'
+import { HeroSearch } from './components/HeroSearch'
+import { currentAccount, readAccount, saveSession } from './localAccount'
+import { AccountForm, accountRoutes } from './components/AccountForm'
+import { matchesArea } from './areas'
+import { articles, categoryName, matchesPrice, priceRanges, photo, products, services, stories } from './data'
+
+// Changing ownership in one write keeps existing bookings, orders and cart together.
+const ownersKey = 'pet-station.activity-owners'
+function activityScope(account) {
+  try {
+    const owners = JSON.parse(localStorage.getItem(ownersKey)) || {}
+    return account ? owners[account.id] ?? account.id + '.' : owners.guest ?? ''
+  } catch { return account ? account.id + '.' : '' }
+}
+function useSaved(key, initial, account, scope) {
+  const storageKey = 'pet-station.v1.' + scope + key
+  const [value, setValue] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(storageKey)) ?? initial } catch { return initial }
+  })
+  useEffect(() => {
+    try { if (activityScope(account) !== scope) return; localStorage.setItem(storageKey, JSON.stringify(value)) } catch { /* Current-session interactions still work when browser storage is unavailable. */ }
+  }, [storageKey, value, scope, account])
+  return [value, setValue]
+}
+
+function jump(id) {
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
+}
+
+const benefits = [
+  [ReceiptText, 'Giá cả minh bạch', 'Xem ngay mức giá trước khi chọn.'],
+  [BadgeCheck, 'Cơ sở đáng tin cậy', 'Dễ tìm thông tin nơi chăm sóc bé.'],
+  [CalendarCheck, 'Đặt lịch thuận tiện', 'Chủ động chọn ngày và khung giờ.'],
+  [HeartHandshake, 'Chăm sóc gần gũi', 'Tôn trọng thói quen của từng bé.'],
+]
+
+const questions = [
+  ['Tôi có thể tìm dịch vụ gần nhà như thế nào?', 'Chọn Dịch vụ trên thanh tìm kiếm, nhập nhu cầu của bé rồi chọn khu vực. Bạn cũng có thể lọc tiếp theo loại dịch vụ và mức giá ở mục Tìm dịch vụ phù hợp.'],
+  ['Tôi xem hoặc hủy lịch hẹn ở đâu?', 'Mở Hồ sơ thú cưng trên thanh điều hướng. Trong Lịch hẹn đã lưu, chọn lịch cần hủy rồi xác nhận. Lịch trong bản trải nghiệm được lưu trên trình duyệt của bạn.'],
+  ['Nếu quên mật khẩu thì sao?', 'Chọn Đăng nhập, sau đó chọn Quên mật khẩu. Nhập email và mã khôi phục đã lưu để đặt mật khẩu mới. Nếu vẫn đăng nhập được, bạn có thể cấp lại mã trong mục Tài khoản.'],
+]
+
+export default function App() {
+  const [account, setAccount] = useState(readAccount)
+  useEffect(() => {
+    if (!account) return
+    let active = true
+    async function verify() {
+      try {
+        const valid = await currentAccount(account)
+        if (active && !valid) changeAccount(null)
+      } catch { /* A temporarily unavailable database can be retried when the tab regains focus. */ }
+    }
+    verify()
+    window.addEventListener('focus', verify)
+    return () => { active = false; window.removeEventListener('focus', verify) }
+  }, [account])
+  function changeAccount(next) {
+    saveSession(next)
+    setAccount(next)
+  }
+  const [, refreshScope] = useState(0)
+  useEffect(() => {
+    const sync = event => { if (event.key === ownersKey) refreshScope(n => n + 1) }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+  const scope = activityScope(account)
+  return <PetStation key={(account?.id || 'guest') + ':' + scope} scope={scope} account={account} changeAccount={changeAccount} />
+}
+
+function PetStation({ account, changeAccount, scope }) {
+  const [hash, setHash] = useState(window.location.hash)
+  const route = Object.keys(accountRoutes).find(key => accountRoutes[key] === hash)
+  const privateRoute = route === 'details' || route === 'recovery'
+  const page = route && !account && privateRoute ? 'login' : route && account && !privateRoute ? 'details' : route
+  useEffect(() => {
+    if (page && route !== page) window.location.replace(accountRoutes[page])
+  }, [page, route])
+  useEffect(() => {
+    function navigate() {
+      setHash(window.location.hash)
+      setModal(window.location.hash === '#goc-cua-ban' ? { type: 'account' } : null)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+  useEffect(() => {
+    if (page) window.scrollTo({ top: 0, behavior: 'instant' })
+    else if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    document.title = (page ? ({ login: 'Đăng nhập', register: 'Đăng ký', reset: 'Quên mật khẩu', details: 'Thông tin tài khoản', recovery: 'Mã khôi phục' })[page] : 'Chăm sóc thú cưng toàn diện') + ' · Pet Station'
+  }, [hash, page])
+  const [modal, setModal] = useState(() => window.location.hash === '#goc-cua-ban' ? { type: 'account' } : null)
+  const [draft, setDraft] = useState(emptyFilter)
+  const [filter, setFilter] = useState(emptyFilter)
+  const [expanded, setExpanded] = useState(false)
+  const [cart, setCart] = useSaved('cart', {}, account, scope)
+  const [favorites, setFavorites] = useSaved('favorites', [], account, scope)
+  const [profile, setProfile] = useSaved('profile', {}, account, scope)
+  const [bookings, setBookings] = useSaved('bookings', [], account, scope)
+  const [orders, setOrders] = useSaved('orders', [], account, scope)
+  const [toast, setToast] = useState(null)
+  const timer = useRef()
+  const historyOwner = account?.id || 'guest'
+  useEffect(() => {
+    const restore = () => {
+      const state = window.history.state
+      setModal(state?.owner === historyOwner ? state.petDialog : window.location.hash === '#goc-cua-ban' ? { type: 'account' } : null)
+    }
+    if (window.history.state?.owner === historyOwner) restore()
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [historyOwner])
+
+  function startSearch(search) {
+    const next = { type: 'search', search }
+    window.history.pushState({ owner: historyOwner, petDialog: next }, '')
+    setModal(next)
+  }
+  function selectResult(item, snapshot) {
+    const list = { ...modal, snapshot }
+    window.history.replaceState({ owner: historyOwner, petDialog: list }, '')
+    const next = { type: item.scope, id: item.id, returnCount: snapshot.count }
+    window.history.pushState({ owner: historyOwner, petDialog: next }, '')
+    setModal(next)
+  }
+  function open(type, id) {
+    if (type === 'search') return startSearch(null)
+    if (window.history.state?.petDialog && !accountRoutes[type]) {
+      const next = { type, id, returnCount: modal?.returnCount }
+      window.history.replaceState({ owner: historyOwner, petDialog: next }, '')
+      setModal(next)
+      return
+    }
+    if (accountRoutes[type]) { setModal(null); window.location.hash = accountRoutes[type] }
+    else setModal({ type, id })
+  }
+  const close = () => window.history.state?.petDialog ? window.history.back() : setModal(null)
+  const visit = id => { close(); if (page) window.location.hash = id; requestAnimationFrame(() => { jump(id); document.getElementById(id)?.focus({ preventScroll: true }) }) }
+  const notify = (text, cartLink = false) => {
+    clearTimeout(timer.current)
+    setToast({ text, cartLink })
+    timer.current = setTimeout(() => setToast(null), 4800)
+  }
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const changeQty = (id, by) => setCart(prev => {
+    const next = { ...prev, [id]: Math.max(0, (prev[id] || 0) + by) }
+    if (!next[id]) delete next[id]
+    return next
+  })
+  const apply = fields => { setFilter(fields); setDraft(fields); setExpanded(true); requestAnimationFrame(() => jump('dich-vu')) }
+  const choose = type => { if (type === 'shop') jump('cua-hang'); else apply({ ...emptyFilter, type }) }
+  const filtered = services.filter(s => (!filter.type || s.type === filter.type) && matchesArea(s.area, filter.area) &&
+    matchesPrice(s.price, filter.price))
+  const hasFilters = Object.values(filter).some(Boolean)
+  const visible = expanded ? filtered : filtered.slice(0, 3)
+  const reset = () => { setFilter(emptyFilter); setDraft(emptyFilter); setExpanded(false) }
+  return <div id="trang-chu">
+    <Header cartCount={Object.values(cart).reduce((a, b) => a + b, 0)} open={open} account={account} />
+    {page ? <AccountForm key={page} mode={page} account={account}
+      activitySummary={[[Object.values(cart).reduce((sum, n) => sum + n, 0), 'sản phẩm trong giỏ'], [bookings.length, 'lịch hẹn'], [favorites.length, 'mục yêu thích'], [orders.length, 'đơn hàng'], [profile.name ? 1 : 0, 'hồ sơ thú cưng']].filter(([n]) => n).map(([n, label]) => n + ' ' + label).join(', ')}
+      finish={async (next, transfer) => {
+        if (transfer) await navigator.locks.request(ownersKey, () => {
+          const owners = JSON.parse(localStorage.getItem(ownersKey)) || {}
+          if (owners[next.id] === scope) return
+          if ((owners.guest ?? '') !== scope) throw new Error('Guest activity changed')
+          localStorage.setItem(ownersKey, JSON.stringify({ ...owners, [next.id]: scope, guest: crypto.randomUUID() + '.' }))
+        })
+        window.location.hash = 'goc-cua-ban'
+        changeAccount(next)
+        setModal({ type: 'account' })
+      }}
+      guest={() => { window.location.hash = 'goc-cua-ban' }} /> : <main id="noi-dung" tabIndex="-1">
+      <section className="hero" aria-labelledby="hero-heading">
+        <img className="hero-photo" src={photo('hero')} alt="Chó golden và mèo mướp nằm cạnh nhau trên chiếc ghế phủ chăn len." fetchPriority="high" width="2172" height="724" />
+        <div className="container hero-inner"><div className="hero-copy">
+          <div className="hero-kicker"><span />THÚ Y · LÀM ĐẸP · MUA SẮM</div>
+          <h1 id="hero-heading">Yêu thương trọn vẹn,<br /><em>chăm sóc tận tâm.</em></h1>
+          <p>Mọi điều bé cưng cần — từ chăm sóc sức khỏe, làm đẹp đến mua sắm — đều có tại Pet Station.</p>
+          <button className="button secondary hero-book" onClick={() => open('booking')}><CalendarDays size={16} />Đặt lịch cho bé</button>
+          <HeroSearch onSearch={startSearch} />
+        </div></div>
+      </section>
+      <Categories choose={choose} aside={<div className="category-actions">
+        <a className="text-link" href="#tim-dich-vu">Khám phá dịch vụ <ArrowRight size={15} /></a>
+        <button className="button secondary" onClick={() => open('booking', hasFilters && filtered.length === 1 ? filtered[0].id : undefined)}><CalendarDays size={16} />Đặt lịch ngay</button>
+      </div>} />
+      <ServiceFilter draft={draft} setDraft={setDraft} submit={() => apply(draft)} />
+      <section className="container section-services" id="dich-vu" tabIndex="-1">
+        <SectionTitle title={hasFilters ? 'Dịch vụ phù hợp' : expanded ? 'Tất cả dịch vụ' : 'Dịch vụ nổi bật'} aside={hasFilters ?
+          <button className="text-link" onClick={reset}><RotateCcw size={15} />Xóa bộ lọc</button> :
+          <button className="text-link" onClick={() => setExpanded(!expanded)}>{expanded ? 'Thu gọn' : 'Xem tất cả dịch vụ'} <ArrowRight size={16} /></button>} />
+        {hasFilters && <p className="filter-summary" aria-live="polite">{filtered.length} dịch vụ{filter.type ? ' · ' + categoryName(filter.type) : ''}{filter.area ? ' · ' + filter.area : ''}{filter.price ? ' · ' + priceRanges[filter.price] : ''}</p>}
+        <div className="service-grid">{visible.map(s => <ServiceCard key={s.id} service={s} view={() => open('service', s.id)} book={() => open('booking', s.id)} />)}</div>
+        {!visible.length && <div className="empty-state"><p>Chưa có dịch vụ khớp các lựa chọn của bạn.</p><button className="button secondary" onClick={reset}>Xem lại dịch vụ nổi bật</button></div>}
+      </section>
+      <section className="shop-section" id="cua-hang" tabIndex="-1"><div className="container">
+        <SectionTitle title="Đồ dùng cho bé cưng" aside={<button className="text-link" onClick={() => open('cart')}>Xem giỏ hàng <ArrowRight size={16} /></button>} />
+        <div className="product-grid">{products.map(p => <div id={'product-' + p.id} key={p.id} tabIndex="-1"><ProductCard view={() => open('product', p.id)} product={p} favorite={favorites.includes(p.id)} toggle={() => setFavorites(prev => prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id])} add={() => { changeQty(p.id, 1); notify('Đã thêm ' + p.name.toLocaleLowerCase('vi') + ' vào giỏ.', true) }} /></div>)}</div>
+      </div></section>
+      <section className="benefit-section container"><SectionTitle title="Vì sao chọn Pet Station?" /><div className="benefit-grid">{benefits.map(([Icon, title, desc]) => <article key={title}><Icon size={27} strokeWidth={1.5} /><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
+      <section className="stories-section"><div className="container"><SectionTitle title="Chuyện nhà có thú cưng" aside={<small>Câu chuyện minh họa</small>} />
+        <div className="stories-grid">{stories.map(s => <figure key={s.name}><Quote size={24} /><blockquote>“{s.text}”</blockquote><figcaption><img src={photo(s.image)} loading="lazy" alt="" /><span><strong>{s.name}</strong><small>{s.pet}</small></span></figcaption></figure>)}</div>
+      </div></section>
+      <section className="container tips-section" id="kien-thuc" tabIndex="-1"><SectionTitle title="Góc kiến thức chăm bé" />
+        <div className="tips-grid">{articles.map(a => <button className="article-card" onClick={() => open('article', a.id)} key={a.id}>
+          <div><img src={photo(a.image)} loading="lazy" alt="" /></div><small>{a.category}</small><h3>{a.name}</h3><span>Đọc bài viết <ArrowUpRight size={16} /></span>
+        </button>)}</div>
+      </section>
+      <section className="faq-section container" id="cau-hoi"><div><h2>Câu hỏi thường gặp</h2><button className="text-link" onClick={() => open('contact')}>Liên hệ Pet Station <ArrowUpRight size={16} /></button></div>
+        <div className="faq-list">{questions.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={17} /></summary><p>{answer}</p></details>)}</div>
+      </section>
+    </main>}
+    <Footer open={open} />
+    <Dialogs {...{ modal, close, open, selectResult, visit, cart, changeQty, favorites, profile, setProfile, bookings, setBookings, orders, notify, account, changeAccount }}
+      placeOrder={order => { setOrders(prev => [order, ...prev]); setCart({}); open('ordered', order.id) }} />
+    <div className="toast-region" aria-live="polite">{toast && <div className="toast"><Check size={18} /><span>{toast.text}</span>{toast.cartLink && <button onClick={() => { setToast(null); open('cart') }}>Xem giỏ</button>}<button className="toast-close" aria-label="Đóng thông báo" onClick={() => setToast(null)}><X size={15} /></button></div>}</div>
+  </div>
+}
