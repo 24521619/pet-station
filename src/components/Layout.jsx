@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, CircleHelp, HeartHandshake, MapPin, Menu, Search, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
+import { ArrowUpRight, CircleHelp, MapPin, Menu, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
 
 const links = [
   ['Trang chủ', '#trang-chu'],
@@ -11,7 +11,7 @@ const links = [
 export function Brand() {
   return <a href="#trang-chu" className="brand" aria-label="Pet Station — Trang chủ">
     <img src="/paw.svg" alt="" width="38" height="38" />
-    <span>Pet <b>Station</b></span>
+    <span className="brand-copy"><span>Pet <b>Station</b></span><small>Chăm sóc thú cưng toàn diện</small></span>
   </a>
 }
 
@@ -46,7 +46,7 @@ export function Header({ cartCount, open, account }) {
       document.getElementById('noi-dung')?.focus()
     }}>Đi đến nội dung</a>
     <div className="utility"><div className="container flex items-center justify-between">
-      <span><HeartHandshake size={15} /> Nền tảng chăm sóc thú cưng toàn diện</span>
+      <span>Pet Station · TP. Hồ Chí Minh</span>
       <div className="utility-links"><span><MapPin size={13} /> TP. Hồ Chí Minh</span><i /><button onClick={() => show('help')}><CircleHelp size={13} /> Hỗ trợ</button></div>
     </div></div>
     <div className="container main-nav">
@@ -56,7 +56,6 @@ export function Header({ cartCount, open, account }) {
         <button onClick={() => show('profile')}>Hồ sơ thú cưng</button>
       </nav>
       <div className="header-controls"><div className="nav-actions">
-        <button aria-label="Tìm kiếm trên Pet Station" onClick={() => show('search')}><Search /></button>
         <button className="bag-action" aria-label={'Giỏ hàng, ' + cartCount + ' sản phẩm'} onClick={() => show('cart')}><ShoppingBag />{cartCount > 0 && <span>{cartCount}</span>}</button>
         <button className="menu-toggle" id="menu-toggle" aria-label={menu ? 'Đóng menu' : 'Mở menu'} aria-controls="menu-chinh" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
       </div>

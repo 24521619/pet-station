@@ -26,10 +26,11 @@ function Dialog({ title, close, children }) {
 }
 
 function BookingForm({ initial, bookings, profile, account, save }) {
+  const pets = Array.isArray(profile) ? profile : profile.name ? [{ id: 'legacy', ...profile }] : []
   const [id, setId] = useState(initial || '')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
-  const [pet, setPet] = useState(profile.name || '')
+  const [pet, setPet] = useState(pets.length === 1 ? pets[0].name : '')
   const [error, setError] = useState('')
   const [owner, setOwner] = useState(account?.name || '')
   const [phone, setPhone] = useState(account?.phone || '')
@@ -60,7 +61,7 @@ function BookingForm({ initial, bookings, profile, account, save }) {
     <p className="demo-note">Bước 1/2 · Chọn dịch vụ và điền thông tin. Lịch được lưu trên thiết bị này. Cơ sở sẽ không nhận yêu cầu.</p>
     <label><span id="booking-service-label">Dịch vụ</span><select required aria-labelledby="booking-service-label" value={id} onChange={e => { setId(e.target.value); setTime('') }}><option value="">Chọn dịch vụ cho bé</option>{services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
     {service && <div className="booking-summary"><span><MapPin size={16} />{service.provider} · {service.area}</span><strong>Từ {money(service.price)}</strong></div>}
-    <label>Tên bé cưng<input required maxLength={40} value={pet} placeholder="Ví dụ: Bắp" onChange={e => setPet(e.target.value)} /></label>
+    <label>Tên bé cưng<input required list="saved-pets" maxLength={40} value={pet} placeholder="Ví dụ: Bắp" onChange={e => setPet(e.target.value)} /><datalist id="saved-pets">{pets.map(item => <option key={item.id} value={item.name} />)}</datalist></label>
     <div className="two-fields"><label>Người đưa bé đến<input required autoComplete="name" maxLength={80} value={owner} onChange={e => setOwner(e.target.value)} /></label>
     <label>Số điện thoại liên hệ<input name="phone" required type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} /></label></div>
     <div className="two-fields"><label>Ngày hẹn<input required disabled={!service} type="date" min={localDate()} value={date} onChange={e => { setDate(e.target.value); setTime('') }} /></label>
@@ -103,22 +104,50 @@ function SearchBox({ search, snapshot, selectResult }) {
 }
 
 function Profile({ profile, save, bookings, removeBooking }) {
-  const [editing, setEditing] = useState(!profile.name)
+  const pets = Array.isArray(profile) ? profile : profile.name ? [{ id: 'legacy', ...profile }] : []
+  const [editing, setEditing] = useState(null)
   const [cancelId, setCancelId] = useState(null)
-  const [draft, setDraft] = useState({ name: '', species: 'Chó', vaccineDate: '', ...profile })
+  const [draft, setDraft] = useState({ name: '', species: 'Chó', vaccineDate: '' })
+  function startEditing(pet) {
+    setEditing(pet?.id || 'new')
+    setDraft(pet ? { ...pet } : { name: '', species: 'Chó', vaccineDate: '' })
+  }
+  function storePet(event) {
+    event.preventDefault()
+    const name = draft.name.trim()
+    if (!name) return
+    const updated = { ...draft, id: editing === 'new' ? crypto.randomUUID() : editing, name }
+    save(editing === 'new' ? [...pets, updated] : pets.map(item => item.id === editing ? updated : item))
+    setEditing(null)
+  }
   return <>
     <p className="demo-note">Hồ sơ và lịch mẫu được lưu trong trình duyệt của bạn.</p>
-    {editing ? <form className="dialog-form" onSubmit={e => { e.preventDefault(); if (!draft.name.trim()) return; save({ ...draft, name: draft.name.trim() }); setEditing(false) }}>
+    <div className="profile-heading"><h3 className="dialog-subhead">Các bé của bạn</h3><button className="button secondary" onClick={() => startEditing(null)}>Thêm bé cưng</button></div>
+    {editing && <form className="dialog-form pet-form" onSubmit={storePet}>
       <div className="two-fields"><label>Tên bé cưng<input required pattern=".*\S.*" maxLength={40} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
       <label>Loài<select value={draft.species} onChange={e => setDraft({ ...draft, species: e.target.value })}><option>Chó</option><option>Mèo</option><option>Khác</option></select></label></div>
       <label>Ngày nhắc tiêm theo sổ (nếu có)<input type="date" value={draft.vaccineDate} onChange={e => setDraft({ ...draft, vaccineDate: e.target.value })} /></label>
-      <button className="button secondary" type="submit"><Check size={16} />Lưu hồ sơ</button>
-    </form> : <div className="profile-row"><PawPrint /><div><strong>{profile.name} · {profile.species}</strong><p>{profile.vaccineDate ? 'Ngày nhắc tiêm: ' + displayDate(profile.vaccineDate) : 'Chưa có ngày nhắc tiêm.'}</p></div><button onClick={() => setEditing(true)}>Chỉnh sửa</button></div>}
+      <div className="pet-form-actions"><button className="button primary" type="submit"><Check size={16} />Lưu hồ sơ</button><button className="button secondary" type="button" onClick={() => setEditing(null)}>Bỏ qua</button></div>
+    </form>}
+    {!pets.length && !editing && <p className="empty-pets">Bạn chưa lưu bé cưng nào. Chọn “Thêm bé cưng” để bắt đầu.</p>}
+    {pets.map(item => <div className="profile-row" key={item.id}><PawPrint /><div><strong>{item.name} · {item.species}</strong><p>{item.vaccineDate ? 'Ngày nhắc tiêm: ' + displayDate(item.vaccineDate) : 'Chưa có ngày nhắc tiêm.'}</p></div><button onClick={() => startEditing(item)}>Chỉnh sửa {item.name}</button></div>)}
     <h3 className="dialog-subhead">Lịch hẹn đã lưu</h3>
     {!bookings.length && <p>Chưa có lịch hẹn mẫu trên thiết bị này.</p>}
     {[...bookings].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map(b => <div className="saved-booking" key={b.id}><CalendarDays size={18} /><div><strong>{services.find(s => s.id === b.service)?.name}</strong><p>{b.pet} · {displayDate(b.date)} · {b.time}</p>
       {cancelId === b.id && <div className="cancel-actions"><span>Hủy lịch hẹn này?</span><button onClick={() => setCancelId(null)}>Giữ lịch</button><button onClick={() => { removeBooking(b.id); setCancelId(null) }}>Xác nhận hủy</button></div>}</div>{cancelId !== b.id && <button onClick={() => setCancelId(b.id)}>Hủy lịch</button>}</div>)}
   </>
+}
+
+function CartRow({ product, quantity, changeQty }) {
+  const [removing, setRemoving] = useState(false)
+  return <div className="cart-row">
+    <img src={photo(product.image)} alt="" />
+    <div><strong>{product.name}</strong><p>{product.unit} · {money(product.price)}</p>
+      <div className="stepper"><button disabled={quantity === 1} aria-label={'Giảm số lượng ' + product.name} onClick={() => changeQty(product.id, -1)}><Minus size={14} /></button><span aria-label={'Số lượng ' + product.name}>{quantity}</span><button aria-label={'Tăng số lượng ' + product.name} onClick={() => changeQty(product.id, 1)}><Plus size={14} /></button></div>
+      {removing && <div className="cancel-actions"><span>Xóa sản phẩm này khỏi giỏ?</span><button onClick={() => setRemoving(false)}>Giữ lại</button><button onClick={() => changeQty(product.id, -quantity)}>Xác nhận xóa</button></div>}
+    </div>
+    {!removing && <button className="icon-button" aria-label={'Xóa ' + product.name} onClick={() => setRemoving(true)}><Trash2 size={17} /></button>}
+  </div>
 }
 
 export function Dialogs({ modal, close, open, selectResult, visit, cart, changeQty, favorites, profile, setProfile, bookings, setBookings, orders, placeOrder, notify, account, changeAccount }) {
@@ -151,7 +180,7 @@ export function Dialogs({ modal, close, open, selectResult, visit, cart, changeQ
   } else if (type === 'cart') {
     title = 'Giỏ hàng của bạn'
     const entries = products.filter(p => cart[p.id] > 0)
-    body = entries.length ? <><div className="cart-list">{entries.map(p => <div className="cart-row" key={p.id}><img src={photo(p.image)} alt="" /><div><strong>{p.name}</strong><p>{p.unit} · {money(p.price)}</p><div className="stepper"><button aria-label={'Giảm số lượng ' + p.name} onClick={() => changeQty(p.id, -1)}><Minus size={14} /></button><span>{cart[p.id]}</span><button aria-label={'Tăng số lượng ' + p.name} onClick={() => changeQty(p.id, 1)}><Plus size={14} /></button></div></div><button className="icon-button" aria-label={'Xóa ' + p.name} onClick={() => changeQty(p.id, -cart[p.id])}><Trash2 size={17} /></button></div>)}</div>
+    body = entries.length ? <><div className="cart-list">{entries.map(p => <CartRow key={p.id} product={p} quantity={cart[p.id]} changeQty={changeQty} />)}</div>
       <div className="detail-price"><span>Tạm tính</span><strong>{money(entries.reduce((sum, p) => sum + cart[p.id] * p.price, 0))}</strong></div><button className="button primary" onClick={() => open('checkout')}>Tiếp tục đặt hàng <ArrowRight size={16} /></button></> : <div className="empty-state"><ShoppingBag /><p>Giỏ hàng đang trống.</p><button className="button secondary" onClick={() => visit('cua-hang')}>Khám phá sản phẩm</button></div>
   } else if (type === 'checkout') {
     title = 'Xác nhận đơn hàng'

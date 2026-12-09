@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, ChevronRight, Heart, MapPin, Search, ShoppingBag, SlidersHorizontal, Star, Wallet, PawPrint } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronRight, Heart, MapPin, ShoppingBag, SlidersHorizontal, Star, Wallet, PawPrint } from 'lucide-react'
 import { categories, categoryName, durationLabel, matchesPrice, priceRanges, services, money, photo } from '../data'
 import { AreaOptions } from './AreaOptions'
 
@@ -24,12 +24,12 @@ export function ServiceFilter({ draft, setDraft, submit }) {
     { key: 'price', label: 'Khoảng giá', Icon: Wallet, all: 'Tất cả mức giá', choices: Object.entries(priceRanges) },
   ]
   return <section className="container finder-wrap" id="tim-dich-vu">
-    <form className="finder" onSubmit={e => { e.preventDefault(); submit() }}>
-      <div className="finder-heading"><SlidersHorizontal size={22} /><h2>Tìm dịch vụ phù hợp</h2></div>
+    <div className="finder">
+      <div className="finder-heading"><SlidersHorizontal size={22} /><h2>Lọc dịch vụ</h2></div>
       <div className="filter-fields">{fields.map(({ key, label, Icon, all, choices }) => <label key={key} className="picker">
-        <span id={'filter-' + key}><Icon size={15} />{label}</span><select aria-labelledby={'filter-' + key} value={draft[key]} onChange={e => setDraft({ ...draft, [key]: e.target.value })}><option value="">{all}</option>{key === 'area' ? <AreaOptions services={services.filter(s => (!draft.type || s.type === draft.type) && matchesPrice(s.price, draft.price))} /> : choices.map(([v, text]) => <option value={v} key={v}>{text}</option>)}</select><ChevronDown className="picker-caret" size={16} />
-      </label>)}<button className="button primary" type="submit"><Search size={18} />Tìm kiếm</button></div>
-    </form>
+        <span id={'filter-' + key}><Icon size={15} />{label}</span><select aria-labelledby={'filter-' + key} value={draft[key]} onChange={e => { const next = { ...draft, [key]: e.target.value }; setDraft(next); submit(next) }}><option value="">{all}</option>{key === 'area' ? <AreaOptions services={services.filter(s => (!draft.type || s.type === draft.type) && matchesPrice(s.price, draft.price))} /> : choices.map(([v, text]) => <option value={v} key={v}>{text}</option>)}</select><ChevronDown className="picker-caret" size={16} />
+      </label>)}</div>
+    </div>
   </section>
 }
 
@@ -47,6 +47,6 @@ export function ServiceCard({ service: s, view, book }) {
 export function ProductCard({ product: p, favorite, toggle, add, view }) {
   return <article className="product-card">
     <div className="product-photo"><img src={photo(p.image)} loading="lazy" alt={p.name} /><button aria-pressed={favorite} aria-label={(favorite ? 'Bỏ yêu thích ' : 'Yêu thích ') + p.name} onClick={toggle}><Heart size={17} fill={favorite ? 'currentColor' : 'none'} /></button></div>
-    <div className="product-info"><div><small>{p.category}</small><h3><button className="product-title" onClick={view}>{p.name}</button></h3><small>{p.unit}</small><strong>{money(p.price)}</strong></div><button className="add-product" aria-label={'Thêm ' + p.name + ' vào giỏ'} onClick={add}><ShoppingBag size={17} /><span aria-hidden="true">+</span></button></div>
+    <div className="product-info"><div><small>{p.category}</small><h3><button className="product-title" onClick={view}>{p.name}</button></h3><small>{p.unit}</small><strong>{money(p.price)}</strong></div><button className="add-product" aria-label={'Thêm ' + p.name + ' vào giỏ'} onClick={add}><ShoppingBag size={16} /><span>Thêm vào giỏ</span></button></div>
   </article>
 }

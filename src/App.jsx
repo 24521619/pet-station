@@ -102,7 +102,7 @@ function PetStation({ account, changeAccount, scope }) {
   const [expanded, setExpanded] = useState(false)
   const [cart, setCart] = useSaved('cart', {}, account, scope)
   const [favorites, setFavorites] = useSaved('favorites', [], account, scope)
-  const [profile, setProfile] = useSaved('profile', {}, account, scope)
+  const [profile, setProfile] = useSaved('profile', [], account, scope)
   const [bookings, setBookings] = useSaved('bookings', [], account, scope)
   const [orders, setOrders] = useSaved('orders', [], account, scope)
   const [toast, setToast] = useState(null)
@@ -164,7 +164,7 @@ function PetStation({ account, changeAccount, scope }) {
   return <div id="trang-chu">
     <Header cartCount={Object.values(cart).reduce((a, b) => a + b, 0)} open={open} account={account} />
     {page ? <AccountForm key={page} mode={page} account={account}
-      activitySummary={[[Object.values(cart).reduce((sum, n) => sum + n, 0), 'sản phẩm trong giỏ'], [bookings.length, 'lịch hẹn'], [favorites.length, 'mục yêu thích'], [orders.length, 'đơn hàng'], [profile.name ? 1 : 0, 'hồ sơ thú cưng']].filter(([n]) => n).map(([n, label]) => n + ' ' + label).join(', ')}
+      activitySummary={[[Object.values(cart).reduce((sum, n) => sum + n, 0), 'sản phẩm trong giỏ'], [bookings.length, 'lịch hẹn'], [favorites.length, 'mục yêu thích'], [orders.length, 'đơn hàng'], [Array.isArray(profile) ? profile.length : profile.name ? 1 : 0, 'hồ sơ thú cưng']].filter(([n]) => n).map(([n, label]) => n + ' ' + label).join(', ')}
       finish={async (next, transfer) => {
         if (transfer) await navigator.locks.request(ownersKey, () => {
           const owners = JSON.parse(localStorage.getItem(ownersKey)) || {}
@@ -191,7 +191,7 @@ function PetStation({ account, changeAccount, scope }) {
         <a className="text-link" href="#tim-dich-vu">Khám phá dịch vụ <ArrowRight size={15} /></a>
         <button className="button secondary" onClick={() => open('booking', hasFilters && filtered.length === 1 ? filtered[0].id : undefined)}><CalendarDays size={16} />Đặt lịch ngay</button>
       </div>} />
-      <ServiceFilter draft={draft} setDraft={setDraft} submit={() => apply(draft)} />
+      <ServiceFilter draft={draft} setDraft={setDraft} submit={fields => { setFilter(fields); setExpanded(true) }} />
       <section className="container section-services" id="dich-vu" tabIndex="-1">
         <SectionTitle title={hasFilters ? 'Dịch vụ phù hợp' : expanded ? 'Tất cả dịch vụ' : 'Dịch vụ nổi bật'} aside={hasFilters ?
           <button className="text-link" onClick={reset}><RotateCcw size={15} />Xóa bộ lọc</button> :
