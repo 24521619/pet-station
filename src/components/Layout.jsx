@@ -60,7 +60,7 @@ export function Header({ cartCount, open, account, onNavigate }) {
         <button className="menu-toggle" id="menu-toggle" aria-label={menu ? 'Đóng menu' : 'Mở menu'} aria-controls="menu-chinh" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
       </div>
       <div className="account-actions">
-        {account ? <button className="account-register account-greeting" aria-label={'Xin chào, ' + (account.name || account.email) + '. Mở tài khoản'} onClick={() => show('account')}><UserRound size={16} /><span className="greeting-full">Xin chào, {account.name || account.email}</span><span className="greeting-short">Xin chào, {account.name?.trim().split(/\s+/).at(-1) || account.email}</span></button> : <>
+        {account ? <button className="account-register account-greeting" aria-label={(account.name || account.email) + '. Mở tài khoản'} onClick={() => show('account')}><UserRound size={16} /><span>{account.name || account.email}</span></button> : <>
           <button className="account-login" onClick={() => show('login')}>Đăng nhập</button>
           <button className="account-register" onClick={() => show('register')}>Đăng ký</button>
         </>}

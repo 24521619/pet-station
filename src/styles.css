@@ -22,7 +22,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+html { scroll-behavior: smooth; scroll-padding-top: 124px; }
 body { margin: 0; font-size: 16px; line-height: 1.55; }
 button, select, input { font: inherit; color: inherit; }
 button, a, select { -webkit-tap-highlight-color: transparent; }
@@ -49,7 +49,7 @@ svg { flex: none; }
 .skip-link { position: fixed; top: -120px; left: 12px; z-index: 20; padding: 12px 20px; border-radius: 8px; background: var(--white); }
 .skip-link:focus { top: 8px; }
 
-header { position: relative; z-index: 3; background: var(--white); }
+header { position: sticky; top: 0; z-index: 8; background: var(--white); box-shadow: 0 2px 12px #18271d0d; }
 .utility { font-size: 12px; font-weight: 650; color: var(--cream); background: var(--forest); }
 .utility .container { min-height: 32px; }
 .utility span, .utility button, .utility-links { display: flex; align-items: center; gap: 7px; }
@@ -73,7 +73,6 @@ footer .brand b { color: #a5ded1; }
 .account-login:hover { background: var(--sage); }
 .account-register { color: var(--white); background: var(--forest); }
 .account-register:hover { background: var(--hover); }
-.greeting-short { display: none; }
 .account-greeting { max-width: 220px; }
 .account-greeting span { overflow: hidden; text-overflow: ellipsis; }
 .nav-actions > button, .icon-button { height: 39px; width: 39px; display: inline-grid; place-items: center; border-radius: 50%; color: var(--forest); }
@@ -314,7 +313,7 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
 .toast button { font-weight: 800; text-decoration: underline; white-space: nowrap; }
 .toast-close { padding: 4px; }
 .contact-backdrop { position: fixed; z-index: 9; inset: 0; width: 100%; height: 100%; background: #171f1db3; cursor: default; }
-.contact-widget { position: fixed; z-index: 10; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.contact-widget { position: fixed; z-index: 10; right: 24px; bottom: 44px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
 .contact-toggle { display: grid; place-items: center; overflow: hidden; width: 58px; height: 58px; padding: 0; border: 3px solid var(--white); border-radius: 50%; background: #f5efd9; box-shadow: 0 5px 20px #18271d40; }
 .contact-toggle img { width: 100%; height: 100%; object-fit: cover; }
 .contact-toggle:hover { transform: translateY(-2px); }
@@ -374,7 +373,7 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
   .auth-field input, .auth-field select { font-size: 16px; }
   .account-page { padding-block: 17px 32px; }
   .hero::before { display: none; }
-  html { scroll-padding-top: 14px; }
+  html { scroll-padding-top: 106px; }
   .container { width: calc(100% - 36px); }
   .utility .container { min-height: 29px; }
   .utility { font-size: 10px; }
@@ -453,9 +452,9 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
   .account-actions button + button { border-left: 1px solid #ffffff60; border-radius: 0; }
   .account-actions button:hover { text-decoration: underline; }
   .account-greeting { max-width: 205px; }
-  .account-greeting .greeting-full { display: none; }
-  .account-greeting .greeting-short { display: inline-block; max-width: 145px; }
-  .contact-widget { right: 16px; bottom: 16px; }
+  html { scroll-padding-top: 112px; }
+  .account-greeting span { max-width: 145px; }
+  .contact-widget { right: 16px; bottom: 36px; }
   .toast-region { bottom: 78px; }
 }
 @media (max-width: 365px) {
