@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, CircleHelp, MapPin, Menu, MessageCircle, MessagesSquare, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, CircleHelp, ClipboardList, Heart, MapPin, Menu, MessageCircle, MessagesSquare, ShoppingCart, UserRound, X, Mail, Phone } from 'lucide-react'
 
 const links = [
   ['Trang chủ', '#trang-chu'],
@@ -15,8 +15,10 @@ export function Brand() {
   </a>
 }
 
-export function Header({ cartCount, open, account, onNavigate }) {
+export function Header({ cartCount, favoriteCount, open, account, onNavigate }) {
   const [menu, setMenu] = useState(false)
+  const [languageOpen, setLanguageOpen] = useState(false)
+  const languageRef = useRef(null)
   const [active, setActive] = useState(window.location.hash || '#trang-chu')
   useEffect(() => {
     const sync = () => { setActive(window.location.hash || '#trang-chu'); setMenu(false) }
@@ -38,33 +40,63 @@ export function Header({ cartCount, open, account, onNavigate }) {
       document.removeEventListener('focusin', dismiss)
     }
   }, [menu])
+  useEffect(() => {
+    if (!languageOpen) return
+    const dismiss = event => {
+      if (event.key === 'Escape' || (event.type === 'pointerdown' && !languageRef.current?.contains(event.target))) setLanguageOpen(false)
+    }
+    document.addEventListener('keydown', dismiss)
+    document.addEventListener('pointerdown', dismiss)
+    return () => {
+      document.removeEventListener('keydown', dismiss)
+      document.removeEventListener('pointerdown', dismiss)
+    }
+  }, [languageOpen])
   const visit = hash => { setMenu(false); setActive(hash); onNavigate?.(hash) }
-  const show = type => { setMenu(false); open(type) }
+  const show = type => { setMenu(false); setLanguageOpen(false); open(type) }
   return <header>
     <a className="skip-link" href="#noi-dung" onClick={event => {
       event.preventDefault()
       document.getElementById('noi-dung')?.focus()
     }}>Đi đến nội dung</a>
-    <div className="utility"><div className="container flex items-center justify-between">
-      <span>Pet Station · TP. Hồ Chí Minh</span>
-      <div className="utility-links"><span><MapPin size={13} /> TP. Hồ Chí Minh</span><i /><button onClick={() => show('help')}><CircleHelp size={13} /> Hỗ trợ</button></div>
+    <div className="utility"><div className="container utility-inner">
+      <span className="utility-title">Pet Station · TP. Hồ Chí Minh</span>
+      <div className="utility-actions">
+        <div className="language-picker" ref={languageRef}>
+          <button className="language-trigger" aria-label="Ngôn ngữ: Tiếng Việt" aria-expanded={languageOpen} aria-controls="language-options" onClick={() => setLanguageOpen(!languageOpen)}><span className="language-flag flag-vn" aria-hidden="true">★</span><span>Tiếng Việt</span><ChevronDown size={14} /></button>
+          {languageOpen && <div className="language-options" id="language-options">
+            <button className="selected" aria-current="true" onClick={() => setLanguageOpen(false)}><span className="language-flag flag-vn" aria-hidden="true">★</span> Tiếng Việt</button>
+            <button disabled><span className="language-flag flag-gb" aria-hidden="true" /> English <small>Sắp có</small></button>
+            <button disabled><span className="language-flag flag-cn" aria-hidden="true">★</span> 中文 <small>Sắp có</small></button>
+            <button disabled><span className="language-flag flag-jp" aria-hidden="true" /> 日本語 <small>Sắp có</small></button>
+            <button disabled><span className="language-flag flag-kr" aria-hidden="true" /> 한국어 <small>Sắp có</small></button>
+          </div>}
+        </div>
+        <div className="utility-divider" />
+        <div className="account-actions">
+          {account ? <button className="utility-action account-greeting" aria-label={(account.name || account.email) + '. Mở tài khoản'} onClick={() => show('account')}><UserRound size={20} /><span>{account.name || account.email}</span></button> : <div className="guest-actions"><UserRound size={20} /><div><button onClick={() => show('login')}>Đăng nhập</button><button onClick={() => show('register')}>Đăng ký</button></div></div>}
+        </div>
+        <button className="utility-action utility-orders" onClick={() => show('orders')}><ClipboardList size={20} /><span>Đơn hàng<br />đã đặt</span></button>
+        <button className="utility-action utility-favorites" onClick={() => show('favorites')}><Heart size={22} /><span>Yêu thích</span>{favoriteCount > 0 && <span className="utility-count">{favoriteCount}</span>}</button>
+        <button className="utility-action utility-cart" onClick={() => show('cart')}><ShoppingCart size={22} /><span>Giỏ hàng</span><span className="utility-count">{cartCount}</span></button>
+        <button className="utility-action utility-help" onClick={() => show('help')}><CircleHelp size={17} /><span>Hỗ trợ</span></button>
+      </div>
     </div></div>
     <div className="container main-nav">
       <Brand />
       <nav aria-label="Điều hướng chính" className={'nav-links' + (menu ? ' expanded' : '')} id="menu-chinh" onKeyDown={e => { if (e.key === 'Escape') { setMenu(false); document.getElementById('menu-toggle')?.focus() } }}>
         {links.map(([name, hash]) => <a key={hash} href={hash} className={active === hash ? 'current' : ''} onClick={() => visit(hash)}>{name}</a>)}
         <a href="#ho-so-thu-cung" className={active === '#ho-so-thu-cung' ? 'current' : ''} onClick={() => visit('#ho-so-thu-cung')}>Hồ sơ thú cưng</a>
+        <button className="mobile-nav-extra" onClick={() => show('orders')}>Đơn hàng đã đặt</button>
+        <button className="mobile-nav-extra" onClick={() => show('favorites')}>Yêu thích</button>
+        <button className="mobile-nav-extra" onClick={() => show('help')}>Hỗ trợ</button>
       </nav>
       <div className="header-controls"><div className="nav-actions">
-        <button className="bag-action" aria-label={'Giỏ hàng, ' + cartCount + ' sản phẩm'} onClick={() => show('cart')}><ShoppingBag />{cartCount > 0 && <span>{cartCount}</span>}</button>
+        <button className="mobile-quick" aria-label={'Yêu thích, ' + favoriteCount + ' sản phẩm'} onClick={() => show('favorites')}><Heart /></button>
+        <button className="bag-action mobile-quick" aria-label={'Giỏ hàng, ' + cartCount + ' sản phẩm'} onClick={() => show('cart')}><ShoppingCart />{cartCount > 0 && <span>{cartCount}</span>}</button>
         <button className="menu-toggle" id="menu-toggle" aria-label={menu ? 'Đóng menu' : 'Mở menu'} aria-controls="menu-chinh" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
       </div>
-      <div className="account-actions">
-        {account ? <button className="account-register account-greeting" aria-label={(account.name || account.email) + '. Mở tài khoản'} onClick={() => show('account')}><UserRound size={16} /><span>{account.name || account.email}</span></button> : <>
-          <button className="account-login" onClick={() => show('login')}>Đăng nhập</button>
-          <button className="account-register" onClick={() => show('register')}>Đăng ký</button>
-        </>}
-      </div></div>
+      </div>
     </div>
   </header>
 }

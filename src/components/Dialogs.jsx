@@ -203,6 +203,9 @@ export function Dialogs({ modal, close, open, selectResult, visit, cart, changeQ
     title = 'Đơn hàng đã lưu'
     body = orders.length ? orders.map(order => <details key={order.id} className="order-entry"><summary>#{order.id.slice(0, 8).toUpperCase()} · {new Date(order.created).toLocaleDateString('vi-VN')} · {money(order.total)}</summary>
       <div className="review-box">{order.items.map(item => <div key={item.id}><span>{item.name}{item.unit && ' · ' + item.unit} × {item.quantity}</span><strong>{money(item.price * item.quantity)}</strong></div>)}<p>{order.name} · {order.phone}<br />{order.street}, {order.area}</p></div></details>) : <div className="empty-state"><ShoppingBag /><p>Bạn chưa lưu đơn hàng nào.</p><button className="button secondary" onClick={() => visit('cua-hang')}>Xem cửa hàng</button></div>
+  } else if (type === 'favorites') {
+    title = 'Sản phẩm yêu thích'
+    body = favorites.length ? <div className="result-list">{products.filter(p => favorites.includes(p.id)).map(p => <button key={p.id} onClick={() => open('product', p.id)}><img src={photo(p.image)} alt="" /><span>{p.name}</span><ChevronRight size={16} /></button>)}</div> : <div className="empty-state"><Heart /><p>Bạn chưa lưu sản phẩm yêu thích nào.</p><button className="button secondary" onClick={() => visit('cua-hang')}>Xem cửa hàng</button></div>
   } else if (type === 'account') {
     title = 'Góc của bạn'
     body = <><p className="demo-note">{account ? [account.name, account.email].filter(Boolean).join(' · ') : 'Bạn đang dùng hồ sơ khách trên thiết bị này.'}</p><div className="account-links">
