@@ -313,13 +313,17 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
 .toast { display: flex; align-items: center; gap: 10px; background: var(--forest); color: var(--white); padding: 12px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 16px color-mix(in srgb, var(--forest) 18%, transparent); }
 .toast button { font-weight: 800; text-decoration: underline; white-space: nowrap; }
 .toast-close { padding: 4px; }
-.contact-widget { position: fixed; z-index: 5; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.contact-toggle { display: grid; place-items: center; width: 54px; height: 54px; border: 3px solid var(--white); border-radius: 50%; background: var(--forest); color: var(--white); box-shadow: 0 5px 20px #18271d35; }
-.contact-toggle:hover { background: var(--hover); }
-.contact-toggle img { width: 29px; height: 29px; object-fit: contain; }
-.contact-menu { order: -1; display: grid; gap: 8px; padding: 12px; border: 1px solid var(--sand); border-radius: 15px; background: var(--white); box-shadow: 0 10px 30px #18271d25; }
-.contact-menu a { display: flex; align-items: center; gap: 10px; min-width: 176px; padding: 9px 12px; border-radius: 9px; color: var(--forest); font-size: 14px; font-weight: 750; }
-.contact-menu a:hover { background: var(--sage); }
+.contact-backdrop { position: fixed; z-index: 9; inset: 0; width: 100%; height: 100%; background: #171f1db3; cursor: default; }
+.contact-widget { position: fixed; z-index: 10; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.contact-toggle { display: grid; place-items: center; overflow: hidden; width: 58px; height: 58px; padding: 0; border: 3px solid var(--white); border-radius: 50%; background: #f5efd9; box-shadow: 0 5px 20px #18271d40; }
+.contact-toggle img { width: 100%; height: 100%; object-fit: cover; }
+.contact-toggle:hover { transform: translateY(-2px); }
+.contact-menu { order: -1; display: grid; justify-items: end; gap: 10px; }
+.contact-close { display: grid; place-items: center; width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; background: #323232; color: #fff; box-shadow: 0 3px 12px #0004; }
+.contact-menu a { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 5px 6px 5px 16px; border-radius: 999px; background: #f5003e; color: #fff; font-size: 15px; font-weight: 750; box-shadow: 0 5px 15px #21000830; }
+.contact-menu a:hover { background: #d80038; transform: translateX(-3px); }
+.contact-menu a span { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #f5003e; }
+.contact-menu a:focus-visible, .contact-close:focus-visible, .contact-toggle:focus-visible { outline: 3px solid #f59bb2; outline-offset: 3px; }
 
 @media (min-width: 1700px) { .hero-photo { object-position: 50% 50%; } }
 @media (max-width: 1120px) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, CircleHelp, MapPin, Menu, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
+import { ArrowUpRight, CircleHelp, MapPin, Menu, MessageCircle, MessagesSquare, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
 
 const links = [
   ['Trang chủ', '#trang-chu'],
@@ -91,15 +91,20 @@ export function ContactWidget() {
       document.removeEventListener('pointerdown', onPointerDown)
     }
   }, [expanded])
-  return <div className="contact-widget" ref={widget}>
+  return <>
+    {expanded && <button className="contact-backdrop" aria-label="Đóng menu liên hệ" onClick={() => setExpanded(false)} />}
+    <div className="contact-widget" ref={widget}>
     <button ref={toggle} className="contact-toggle" aria-label={expanded ? 'Đóng liên hệ' : 'Mở liên hệ'} aria-controls="contact-menu" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-      {expanded ? <X size={22} /> : <img src="/paw.svg" alt="" />}
+      <img src="/images/account-welcome-small.webp" alt="" />
     </button>
     {expanded && <div className="contact-menu" id="contact-menu">
-      <a href="mailto:petstation@gmail.com"><Mail size={18} />Gửi email</a>
-      <a href="tel:0865059941"><Phone size={18} />Gọi 0865 059 941</a>
+      <button className="contact-close" aria-label="Đóng menu liên hệ" onClick={() => { setExpanded(false); toggle.current?.focus() }}><X size={18} /></button>
+      <a href="https://m.me/thanh.tu.659437" target="_blank" rel="noopener noreferrer">Messenger <span><MessageCircle size={19} /></span></a>
+      <a href="https://zalo.me/0865059941" target="_blank" rel="noopener noreferrer">Chat trên Zalo <span><MessagesSquare size={19} /></span></a>
+      <a href="tel:0865059941">Gọi điện <span><Phone size={19} /></span></a>
     </div>}
-  </div>
+    </div>
+  </>
 }
 
 export function ContactLinks() {
