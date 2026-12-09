@@ -164,7 +164,7 @@ function PetStation({ account, changeAccount, scope }) {
   const hasFilters = Object.values(filter).some(Boolean)
   const reset = () => setFilter(emptyFilter)
   return <div id="trang-chu">
-    <Header cartCount={Object.values(cart).reduce((a, b) => a + b, 0)} favoriteCount={favorites.length} open={open} account={account} onNavigate={target => { if (target === '#dich-vu') reset() }} />
+    <Header cartCount={Object.values(cart).reduce((a, b) => a + b, 0)} open={open} account={account} onNavigate={target => { if (target === '#dich-vu') reset() }} />
     {page ? <AccountForm key={page} mode={page} account={account}
       activitySummary={[[Object.values(cart).reduce((sum, n) => sum + n, 0), 'sản phẩm trong giỏ'], [bookings.length, 'lịch hẹn'], [favorites.length, 'mục yêu thích'], [orders.length, 'đơn hàng'], [Array.isArray(profile) ? profile.length : profile.name ? 1 : 0, 'hồ sơ thú cưng']].filter(([n]) => n).map(([n, label]) => n + ' ' + label).join(', ')}
       finish={async (next, transfer) => {
