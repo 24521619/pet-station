@@ -484,10 +484,18 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
 .brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .brand-copy small { font-size: 10px; font-weight: 650; line-height: 1.2; letter-spacing: 0; color: var(--muted); }
 footer .brand-copy small { color: var(--sage); }
-.product-info { flex-wrap: wrap; }
+.product-info { flex-wrap: nowrap; }
 .product-info > div { min-width: 0; }
-.add-product { flex: 1 0 100%; width: 100%; height: 38px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.product-info .add-product { flex: none; width: 100%; height: 38px; display: flex; align-items: center; justify-content: center; gap: 7px; }
 .add-product span { position: static; font-size: 12px; font-weight: 750; }
+.pet-item { border-bottom: 1px solid var(--sand); }
+.pet-item .profile-row { border-bottom: 0; }
+.pet-summary { min-width: 0; flex: 1; }
+.pet-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; }
+.pet-actions button { color: var(--forest); font-size: 13px; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+.pet-delete-confirm { padding: 0 0 14px 32px; font-size: 13px; }
+.pet-delete-confirm p { margin-bottom: 8px; }
+.pet-delete-confirm button { margin-right: 14px; color: var(--forest); font-weight: 750; text-decoration: underline; }
 .profile-heading, .pet-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .profile-heading { margin: 16px 0 8px; }
 .profile-heading .dialog-subhead { margin: 0; }

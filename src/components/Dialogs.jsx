@@ -107,6 +107,7 @@ export function Profile({ profile, save, bookings, removeBooking }) {
   const pets = Array.isArray(profile) ? profile : profile.name ? [{ id: 'legacy', ...profile }] : []
   const [editing, setEditing] = useState(null)
   const [cancelId, setCancelId] = useState(null)
+  const [removeId, setRemoveId] = useState(null)
   const [draft, setDraft] = useState({ name: '', species: 'Chó', vaccineDate: '' })
   function startEditing(pet) {
     setEditing(pet?.id || 'new')
@@ -130,7 +131,16 @@ export function Profile({ profile, save, bookings, removeBooking }) {
       <div className="pet-form-actions"><button className="button primary" type="submit"><Check size={16} />Lưu hồ sơ</button><button className="button secondary" type="button" onClick={() => setEditing(null)}>Bỏ qua</button></div>
     </form>}
     {!pets.length && !editing && <p className="empty-pets">Bạn chưa lưu bé cưng nào. Chọn “Thêm bé cưng” để bắt đầu.</p>}
-    {pets.map(item => <div className="profile-row" key={item.id}><PawPrint /><div><strong>{item.name} · {item.species}</strong><p>{item.vaccineDate ? 'Ngày nhắc tiêm: ' + displayDate(item.vaccineDate) : 'Chưa có ngày nhắc tiêm.'}</p></div><button onClick={() => startEditing(item)}>Chỉnh sửa {item.name}</button></div>)}
+    {pets.map(item => <div className="pet-item" key={item.id}>
+      <div className="profile-row"><PawPrint /><div className="pet-summary"><strong>{item.name} · {item.species}</strong><p>{item.vaccineDate ? 'Ngày nhắc tiêm: ' + displayDate(item.vaccineDate) : 'Chưa có ngày nhắc tiêm.'}</p></div>
+        <div className="pet-actions"><button onClick={() => startEditing(item)}>Chỉnh sửa {item.name}</button><button onClick={() => setRemoveId(item.id)}>Xóa hồ sơ {item.name}</button></div>
+      </div>
+      {removeId === item.id && <div className="pet-delete-confirm" role="group" aria-label={'Xác nhận xóa hồ sơ ' + item.name}>
+        <p>Xóa hồ sơ của {item.name}? Lịch hẹn đã lưu vẫn được giữ.</p>
+        <button onClick={() => setRemoveId(null)}>Giữ hồ sơ</button>
+        <button onClick={() => { save(pets.filter(pet => pet.id !== item.id)); if (editing === item.id) setEditing(null); setRemoveId(null) }}>Xác nhận xóa</button>
+      </div>}
+    </div>)}
     <h3 className="dialog-subhead">Lịch hẹn đã lưu</h3>
     {!bookings.length && <p>Chưa có lịch hẹn mẫu trên thiết bị này.</p>}
     {[...bookings].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map(b => <div className="saved-booking" key={b.id}><CalendarDays size={18} /><div><strong>{services.find(s => s.id === b.service)?.name}</strong><p>{b.pet} · {displayDate(b.date)} · {b.time}</p>
