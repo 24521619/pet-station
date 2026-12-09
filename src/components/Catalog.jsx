@@ -1,6 +1,5 @@
-import { ArrowRight, ChevronDown, ChevronRight, Heart, MapPin, ShoppingBag, SlidersHorizontal, Star, Wallet, PawPrint } from 'lucide-react'
-import { categories, categoryName, durationLabel, matchesPrice, priceRanges, services, money, photo } from '../data'
-import { AreaOptions } from './AreaOptions'
+import { ArrowRight, ChevronRight, Heart, MapPin, ShoppingBag, Star } from 'lucide-react'
+import { categories, categoryName, durationLabel, money, photo } from '../data'
 
 export function SectionTitle({ title, aside }) {
   return <div className="section-title"><h2>{title}</h2>{aside}</div>
@@ -17,21 +16,6 @@ export function Categories({ choose, aside }) {
 }
 
 export const emptyFilter = { type: '', area: '', price: '' }
-export function ServiceFilter({ draft, setDraft, submit }) {
-  const fields = [
-    { key: 'type', label: 'Loại dịch vụ', Icon: PawPrint, all: 'Tất cả dịch vụ', choices: categories.filter(c => c.id !== 'shop').map(c => [c.id, c.name]) },
-    { key: 'area', label: 'Khu vực', Icon: MapPin, all: 'Tất cả khu vực' },
-    { key: 'price', label: 'Khoảng giá', Icon: Wallet, all: 'Tất cả mức giá', choices: Object.entries(priceRanges) },
-  ]
-  return <section className="container finder-wrap" id="tim-dich-vu">
-    <div className="finder">
-      <div className="finder-heading"><SlidersHorizontal size={22} /><h2>Lọc dịch vụ</h2></div>
-      <div className="filter-fields">{fields.map(({ key, label, Icon, all, choices }) => <label key={key} className="picker">
-        <span id={'filter-' + key}><Icon size={15} />{label}</span><select aria-labelledby={'filter-' + key} value={draft[key]} onChange={e => { const next = { ...draft, [key]: e.target.value }; setDraft(next); submit(next) }}><option value="">{all}</option>{key === 'area' ? <AreaOptions services={services.filter(s => (!draft.type || s.type === draft.type) && matchesPrice(s.price, draft.price))} /> : choices.map(([v, text]) => <option value={v} key={v}>{text}</option>)}</select><ChevronDown className="picker-caret" size={16} />
-      </label>)}</div>
-    </div>
-  </section>
-}
 
 export function ServiceCard({ service: s, view, book }) {
   return <article className="service-card">

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck, CalendarDays, Check, ChevronDown, HeartHandshake, Quote, ReceiptText, RotateCcw, X } from 'lucide-react'
 import { Footer, Header } from './components/Layout'
-import { Categories, emptyFilter, ProductCard, SectionTitle, ServiceCard, ServiceFilter } from './components/Catalog'
-import { Dialogs } from './components/Dialogs'
+import { Categories, emptyFilter, ProductCard, SectionTitle, ServiceCard } from './components/Catalog'
+import { Dialogs, Profile } from './components/Dialogs'
 import { HeroSearch } from './components/HeroSearch'
 import { currentAccount, readAccount, saveSession } from './localAccount'
 import { AccountForm, accountRoutes } from './components/AccountForm'
@@ -41,7 +41,7 @@ const benefits = [
 ]
 
 const questions = [
-  ['Tôi có thể tìm dịch vụ gần nhà như thế nào?', 'Chọn Dịch vụ trên thanh tìm kiếm, nhập nhu cầu của bé rồi chọn khu vực. Bạn cũng có thể lọc tiếp theo loại dịch vụ và mức giá ở mục Tìm dịch vụ phù hợp.'],
+  ['Tôi có thể tìm dịch vụ gần nhà như thế nào?', 'Trên trang chủ, chọn Dịch vụ ở thanh tìm kiếm, nhập nhu cầu của bé rồi chọn khu vực. Danh sách kết quả cho bạn xem giá, thời lượng và cơ sở trước khi đặt lịch.'],
   ['Tôi xem hoặc hủy lịch hẹn ở đâu?', 'Mở Hồ sơ thú cưng trên thanh điều hướng. Trong Lịch hẹn đã lưu, chọn lịch cần hủy rồi xác nhận. Lịch trong bản trải nghiệm được lưu trên trình duyệt của bạn.'],
   ['Nếu quên mật khẩu thì sao?', 'Chọn Đăng nhập, sau đó chọn Quên mật khẩu. Nhập email và mã khôi phục đã lưu để đặt mật khẩu mới. Nếu vẫn đăng nhập được, bạn có thể cấp lại mã trong mục Tài khoản.'],
 ]
@@ -77,6 +77,7 @@ export default function App() {
 
 function PetStation({ account, changeAccount, scope }) {
   const [hash, setHash] = useState(window.location.hash)
+  const sectionPage = ({ '#dich-vu': 'services', '#cua-hang': 'shop', '#kien-thuc': 'knowledge', '#ho-so-thu-cung': 'pets' })[hash]
   const route = Object.keys(accountRoutes).find(key => accountRoutes[key] === hash)
   const privateRoute = route === 'details' || route === 'recovery'
   const page = route && !account && privateRoute ? 'login' : route && account && !privateRoute ? 'details' : route
@@ -92,14 +93,12 @@ function PetStation({ account, changeAccount, scope }) {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
   useEffect(() => {
-    if (page) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (page || sectionPage) window.scrollTo({ top: 0, behavior: 'instant' })
     else if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
-    document.title = (page ? ({ login: 'Đăng nhập', register: 'Đăng ký', reset: 'Quên mật khẩu', details: 'Thông tin tài khoản', recovery: 'Mã khôi phục' })[page] : 'Chăm sóc thú cưng toàn diện') + ' · Pet Station'
-  }, [hash, page])
+    document.title = (page ? ({ login: 'Đăng nhập', register: 'Đăng ký', reset: 'Quên mật khẩu', details: 'Thông tin tài khoản', recovery: 'Mã khôi phục' })[page] : ({ services: 'Dịch vụ', shop: 'Cửa hàng', knowledge: 'Kiến thức', pets: 'Hồ sơ thú cưng' })[sectionPage] || 'Chăm sóc thú cưng toàn diện') + ' · Pet Station'
+  }, [hash, page, sectionPage])
   const [modal, setModal] = useState(() => window.location.hash === '#goc-cua-ban' ? { type: 'account' } : null)
-  const [draft, setDraft] = useState(emptyFilter)
   const [filter, setFilter] = useState(emptyFilter)
-  const [expanded, setExpanded] = useState(false)
   const [cart, setCart] = useSaved('cart', {}, account, scope)
   const [favorites, setFavorites] = useSaved('favorites', [], account, scope)
   const [profile, setProfile] = useSaved('profile', [], account, scope)
@@ -142,7 +141,11 @@ function PetStation({ account, changeAccount, scope }) {
     else setModal({ type, id })
   }
   const close = () => window.history.state?.petDialog ? window.history.back() : setModal(null)
-  const visit = id => { close(); if (page) window.location.hash = id; requestAnimationFrame(() => { jump(id); document.getElementById(id)?.focus({ preventScroll: true }) }) }
+  const visit = id => {
+    close()
+    if (['dich-vu', 'cua-hang', 'kien-thuc', 'ho-so-thu-cung'].includes(id) || page) window.location.hash = id
+    requestAnimationFrame(() => { jump(id); document.getElementById(id)?.focus({ preventScroll: true }) })
+  }
   const notify = (text, cartLink = false) => {
     clearTimeout(timer.current)
     setToast({ text, cartLink })
@@ -154,15 +157,14 @@ function PetStation({ account, changeAccount, scope }) {
     if (!next[id]) delete next[id]
     return next
   })
-  const apply = fields => { setFilter(fields); setDraft(fields); setExpanded(true); requestAnimationFrame(() => jump('dich-vu')) }
-  const choose = type => { if (type === 'shop') jump('cua-hang'); else apply({ ...emptyFilter, type }) }
+  const apply = fields => { setFilter(fields); window.location.hash = 'dich-vu' }
+  const choose = type => { if (type === 'shop') window.location.hash = 'cua-hang'; else apply({ ...emptyFilter, type }) }
   const filtered = services.filter(s => (!filter.type || s.type === filter.type) && matchesArea(s.area, filter.area) &&
     matchesPrice(s.price, filter.price))
   const hasFilters = Object.values(filter).some(Boolean)
-  const visible = expanded ? filtered : filtered.slice(0, 3)
-  const reset = () => { setFilter(emptyFilter); setDraft(emptyFilter); setExpanded(false) }
+  const reset = () => setFilter(emptyFilter)
   return <div id="trang-chu">
-    <Header cartCount={Object.values(cart).reduce((a, b) => a + b, 0)} open={open} account={account} />
+    <Header cartCount={Object.values(cart).reduce((a, b) => a + b, 0)} open={open} account={account} onNavigate={target => { if (target === '#dich-vu') reset() }} />
     {page ? <AccountForm key={page} mode={page} account={account}
       activitySummary={[[Object.values(cart).reduce((sum, n) => sum + n, 0), 'sản phẩm trong giỏ'], [bookings.length, 'lịch hẹn'], [favorites.length, 'mục yêu thích'], [orders.length, 'đơn hàng'], [Array.isArray(profile) ? profile.length : profile.name ? 1 : 0, 'hồ sơ thú cưng']].filter(([n]) => n).map(([n, label]) => n + ' ' + label).join(', ')}
       finish={async (next, transfer) => {
@@ -177,6 +179,7 @@ function PetStation({ account, changeAccount, scope }) {
         setModal({ type: 'account' })
       }}
       guest={() => { window.location.hash = 'goc-cua-ban' }} /> : <main id="noi-dung" tabIndex="-1">
+      {!sectionPage && <>
       <section className="hero" aria-labelledby="hero-heading">
         <img className="hero-photo" src={photo('hero')} alt="Chó golden và mèo mướp nằm cạnh nhau trên chiếc ghế phủ chăn len." fetchPriority="high" width="2172" height="724" />
         <div className="container hero-inner"><div className="hero-copy">
@@ -188,34 +191,47 @@ function PetStation({ account, changeAccount, scope }) {
         </div></div>
       </section>
       <Categories choose={choose} aside={<div className="category-actions">
-        <a className="text-link" href="#tim-dich-vu">Khám phá dịch vụ <ArrowRight size={15} /></a>
+        <a className="text-link" href="#dich-vu">Khám phá dịch vụ <ArrowRight size={15} /></a>
         <button className="button secondary" onClick={() => open('booking', hasFilters && filtered.length === 1 ? filtered[0].id : undefined)}><CalendarDays size={16} />Đặt lịch ngay</button>
       </div>} />
-      <ServiceFilter draft={draft} setDraft={setDraft} submit={fields => { setFilter(fields); setExpanded(true) }} />
+      </>}
+      {sectionPage === 'services' && <>
       <section className="container section-services" id="dich-vu" tabIndex="-1">
-        <SectionTitle title={hasFilters ? 'Dịch vụ phù hợp' : expanded ? 'Tất cả dịch vụ' : 'Dịch vụ nổi bật'} aside={hasFilters ?
-          <button className="text-link" onClick={reset}><RotateCcw size={15} />Xóa bộ lọc</button> :
-          <button className="text-link" onClick={() => setExpanded(!expanded)}>{expanded ? 'Thu gọn' : 'Xem tất cả dịch vụ'} <ArrowRight size={16} /></button>} />
+        <SectionTitle title={hasFilters ? 'Dịch vụ phù hợp' : 'Tất cả dịch vụ'} aside={hasFilters &&
+          <button className="text-link" onClick={reset}><RotateCcw size={15} />Xóa bộ lọc</button>} />
         {hasFilters && <p className="filter-summary" aria-live="polite">{filtered.length} dịch vụ{filter.type ? ' · ' + categoryName(filter.type) : ''}{filter.area ? ' · ' + filter.area : ''}{filter.price ? ' · ' + priceRanges[filter.price] : ''}</p>}
-        <div className="service-grid">{visible.map(s => <ServiceCard key={s.id} service={s} view={() => open('service', s.id)} book={() => open('booking', s.id)} />)}</div>
-        {!visible.length && <div className="empty-state"><p>Chưa có dịch vụ khớp các lựa chọn của bạn.</p><button className="button secondary" onClick={reset}>Xem lại dịch vụ nổi bật</button></div>}
+        <div className="service-grid">{filtered.map(s => <ServiceCard key={s.id} service={s} view={() => open('service', s.id)} book={() => open('booking', s.id)} />)}</div>
+        {!filtered.length && <div className="empty-state"><p>Chưa có dịch vụ khớp các lựa chọn của bạn.</p><button className="button secondary" onClick={reset}>Xem tất cả dịch vụ</button></div>}
       </section>
+      </>}
+      {sectionPage === 'shop' && <>
       <section className="shop-section" id="cua-hang" tabIndex="-1"><div className="container">
         <SectionTitle title="Đồ dùng cho bé cưng" aside={<button className="text-link" onClick={() => open('cart')}>Xem giỏ hàng <ArrowRight size={16} /></button>} />
         <div className="product-grid">{products.map(p => <div id={'product-' + p.id} key={p.id} tabIndex="-1"><ProductCard view={() => open('product', p.id)} product={p} favorite={favorites.includes(p.id)} toggle={() => setFavorites(prev => prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id])} add={() => { changeQty(p.id, 1); notify('Đã thêm ' + p.name.toLocaleLowerCase('vi') + ' vào giỏ.', true) }} /></div>)}</div>
       </div></section>
+      </>}
+      {!sectionPage && <>
       <section className="benefit-section container"><SectionTitle title="Vì sao chọn Pet Station?" /><div className="benefit-grid">{benefits.map(([Icon, title, desc]) => <article key={title}><Icon size={27} strokeWidth={1.5} /><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
       <section className="stories-section"><div className="container"><SectionTitle title="Chuyện nhà có thú cưng" aside={<small>Câu chuyện minh họa</small>} />
         <div className="stories-grid">{stories.map(s => <figure key={s.name}><Quote size={24} /><blockquote>“{s.text}”</blockquote><figcaption><img src={photo(s.image)} loading="lazy" alt="" /><span><strong>{s.name}</strong><small>{s.pet}</small></span></figcaption></figure>)}</div>
       </div></section>
+      </>}
+      {sectionPage === 'knowledge' && <>
       <section className="container tips-section" id="kien-thuc" tabIndex="-1"><SectionTitle title="Góc kiến thức chăm bé" />
         <div className="tips-grid">{articles.map(a => <button className="article-card" onClick={() => open('article', a.id)} key={a.id}>
           <div><img src={photo(a.image)} loading="lazy" alt="" /></div><small>{a.category}</small><h3>{a.name}</h3><span>Đọc bài viết <ArrowUpRight size={16} /></span>
         </button>)}</div>
       </section>
+      </>}
+      {sectionPage === 'pets' && <section className="container pets-page" id="ho-so-thu-cung" tabIndex="-1">
+        <h1>Hồ sơ thú cưng</h1>
+        <div className="pets-sheet"><Profile profile={profile} save={setProfile} bookings={bookings} removeBooking={id => { setBookings(prev => prev.filter(b => b.id !== id)); notify('Đã hủy lịch hẹn mẫu.') }} /></div>
+      </section>}
+      {!sectionPage && <>
       <section className="faq-section container" id="cau-hoi"><div><h2>Câu hỏi thường gặp</h2><button className="text-link" onClick={() => open('contact')}>Liên hệ Pet Station <ArrowUpRight size={16} /></button></div>
         <div className="faq-list">{questions.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={17} /></summary><p>{answer}</p></details>)}</div>
       </section>
+      </>}
     </main>}
     <Footer open={open} />
     <Dialogs {...{ modal, close, open, selectResult, visit, cart, changeQty, favorites, profile, setProfile, bookings, setBookings, orders, notify, account, changeAccount }}

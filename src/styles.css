@@ -473,6 +473,14 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
 .add-product { position: relative; }
 .product-title:hover { text-decoration: underline; }
 .product-info small { display: block; }
+.product-grid > div, .product-card { height: 100%; }
+.product-card { display: flex; flex-direction: column; }
+.product-info { flex: 1; display: flex; flex-direction: column; align-items: stretch; }
+.product-info > div { flex: 1; }
+.product-info .add-product { margin-top: 10px; }
+.pets-page { padding-block: 48px 64px; min-height: 60vh; }
+.pets-page h1 { margin-bottom: 20px; color: var(--forest); font-size: clamp(28px, 3vw, 38px); }
+.pets-sheet { max-width: 760px; padding: 24px; border: 1px solid var(--sand); border-radius: 18px; background: var(--white); }
 .brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .brand-copy small { font-size: 10px; font-weight: 650; line-height: 1.2; letter-spacing: 0; color: var(--muted); }
 footer .brand-copy small { color: var(--sage); }
@@ -493,6 +501,8 @@ footer .brand-copy small { color: var(--sage); }
 @media (max-width: 680px) {
   .article-card { height: auto; }
   .brand-copy small { font-size: 8px; }
+  .pets-page { padding-block: 30px 42px; }
+  .pets-sheet { padding: 17px; }
 }
 .result-list button { text-align: left; }
 .result-price { display: block; color: var(--forest); font-size: 14px; margin-top: 4px; }

@@ -103,7 +103,7 @@ function SearchBox({ search, snapshot, selectResult }) {
   </div>
 }
 
-function Profile({ profile, save, bookings, removeBooking }) {
+export function Profile({ profile, save, bookings, removeBooking }) {
   const pets = Array.isArray(profile) ? profile : profile.name ? [{ id: 'legacy', ...profile }] : []
   const [editing, setEditing] = useState(null)
   const [cancelId, setCancelId] = useState(null)

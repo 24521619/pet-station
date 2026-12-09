@@ -15,7 +15,7 @@ export function Brand() {
   </a>
 }
 
-export function Header({ cartCount, open, account }) {
+export function Header({ cartCount, open, account, onNavigate }) {
   const [menu, setMenu] = useState(false)
   const [active, setActive] = useState(window.location.hash || '#trang-chu')
   useEffect(() => {
@@ -38,7 +38,7 @@ export function Header({ cartCount, open, account }) {
       document.removeEventListener('focusin', dismiss)
     }
   }, [menu])
-  const visit = hash => { setMenu(false); setActive(hash) }
+  const visit = hash => { setMenu(false); setActive(hash); onNavigate?.(hash) }
   const show = type => { setMenu(false); open(type) }
   return <header>
     <a className="skip-link" href="#noi-dung" onClick={event => {
@@ -53,7 +53,7 @@ export function Header({ cartCount, open, account }) {
       <Brand />
       <nav aria-label="Điều hướng chính" className={'nav-links' + (menu ? ' expanded' : '')} id="menu-chinh" onKeyDown={e => { if (e.key === 'Escape') { setMenu(false); document.getElementById('menu-toggle')?.focus() } }}>
         {links.map(([name, hash]) => <a key={hash} href={hash} className={active === hash ? 'current' : ''} onClick={() => visit(hash)}>{name}</a>)}
-        <button onClick={() => show('profile')}>Hồ sơ thú cưng</button>
+        <a href="#ho-so-thu-cung" className={active === '#ho-so-thu-cung' ? 'current' : ''} onClick={() => visit('#ho-so-thu-cung')}>Hồ sơ thú cưng</a>
       </nav>
       <div className="header-controls"><div className="nav-actions">
         <button className="bag-action" aria-label={'Giỏ hàng, ' + cartCount + ' sản phẩm'} onClick={() => show('cart')}><ShoppingBag />{cartCount > 0 && <span>{cartCount}</span>}</button>
