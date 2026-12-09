@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck, CalendarDays, Check, ChevronDown, HeartHandshake, Quote, ReceiptText, RotateCcw, X } from 'lucide-react'
-import { Footer, Header } from './components/Layout'
+import { ContactWidget, Footer, Header } from './components/Layout'
 import { Categories, emptyFilter, ProductCard, SectionTitle, ServiceCard } from './components/Catalog'
 import { Dialogs, Profile } from './components/Dialogs'
 import { HeroSearch } from './components/HeroSearch'
@@ -234,6 +234,7 @@ function PetStation({ account, changeAccount, scope }) {
       </>}
     </main>}
     <Footer open={open} />
+    <ContactWidget />
     <Dialogs {...{ modal, close, open, selectResult, visit, cart, changeQty, favorites, profile, setProfile, bookings, setBookings, orders, notify, account, changeAccount }}
       placeOrder={order => { setOrders(prev => [order, ...prev]); setCart({}); open('ordered', order.id) }} />
     <div className="toast-region" aria-live="polite">{toast && <div className="toast"><Check size={18} /><span>{toast.text}</span>{toast.cartLink && <button onClick={() => { setToast(null); open('cart') }}>Xem giỏ</button>}<button className="toast-close" aria-label="Đóng thông báo" onClick={() => setToast(null)}><X size={15} /></button></div>}</div>

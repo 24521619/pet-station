@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, CircleHelp, MapPin, Menu, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
 
 const links = [
@@ -60,13 +60,46 @@ export function Header({ cartCount, open, account, onNavigate }) {
         <button className="menu-toggle" id="menu-toggle" aria-label={menu ? 'Đóng menu' : 'Mở menu'} aria-controls="menu-chinh" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
       </div>
       <div className="account-actions">
-        {account ? <button className="account-register" onClick={() => show('account')}><UserRound size={16} />Tài khoản</button> : <>
+        {account ? <button className="account-register account-greeting" aria-label={'Xin chào, ' + (account.name || account.email) + '. Mở tài khoản'} onClick={() => show('account')}><UserRound size={16} /><span className="greeting-full">Xin chào, {account.name || account.email}</span><span className="greeting-short">Xin chào, {account.name?.trim().split(/\s+/).at(-1) || account.email}</span></button> : <>
           <button className="account-login" onClick={() => show('login')}>Đăng nhập</button>
           <button className="account-register" onClick={() => show('register')}>Đăng ký</button>
         </>}
       </div></div>
     </div>
   </header>
+}
+
+export function ContactWidget() {
+  const [expanded, setExpanded] = useState(false)
+  const widget = useRef(null)
+  const toggle = useRef(null)
+  useEffect(() => {
+    if (!expanded) return
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        setExpanded(false)
+        toggle.current?.focus()
+      }
+    }
+    const onPointerDown = event => {
+      if (!widget.current?.contains(event.target)) setExpanded(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [expanded])
+  return <div className="contact-widget" ref={widget}>
+    <button ref={toggle} className="contact-toggle" aria-label={expanded ? 'Đóng liên hệ' : 'Mở liên hệ'} aria-controls="contact-menu" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      {expanded ? <X size={22} /> : <img src="/paw.svg" alt="" />}
+    </button>
+    {expanded && <div className="contact-menu" id="contact-menu">
+      <a href="mailto:petstation@gmail.com"><Mail size={18} />Gửi email</a>
+      <a href="tel:0865059941"><Phone size={18} />Gọi 0865 059 941</a>
+    </div>}
+  </div>
 }
 
 export function ContactLinks() {

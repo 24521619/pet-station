@@ -73,6 +73,9 @@ footer .brand b { color: #a5ded1; }
 .account-login:hover { background: var(--sage); }
 .account-register { color: var(--white); background: var(--forest); }
 .account-register:hover { background: var(--hover); }
+.greeting-short { display: none; }
+.account-greeting { max-width: 220px; }
+.account-greeting span { overflow: hidden; text-overflow: ellipsis; }
 .nav-actions > button, .icon-button { height: 39px; width: 39px; display: inline-grid; place-items: center; border-radius: 50%; color: var(--forest); }
 .nav-actions > button:hover, .icon-button:hover { background: var(--sand); }
 .nav-actions svg { width: 21px; height: 21px; stroke-width: 1.65; }
@@ -310,6 +313,13 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
 .toast { display: flex; align-items: center; gap: 10px; background: var(--forest); color: var(--white); padding: 12px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 16px color-mix(in srgb, var(--forest) 18%, transparent); }
 .toast button { font-weight: 800; text-decoration: underline; white-space: nowrap; }
 .toast-close { padding: 4px; }
+.contact-widget { position: fixed; z-index: 5; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.contact-toggle { display: grid; place-items: center; width: 54px; height: 54px; border: 3px solid var(--white); border-radius: 50%; background: var(--forest); color: var(--white); box-shadow: 0 5px 20px #18271d35; }
+.contact-toggle:hover { background: var(--hover); }
+.contact-toggle img { width: 29px; height: 29px; object-fit: contain; }
+.contact-menu { order: -1; display: grid; gap: 8px; padding: 12px; border: 1px solid var(--sand); border-radius: 15px; background: var(--white); box-shadow: 0 10px 30px #18271d25; }
+.contact-menu a { display: flex; align-items: center; gap: 10px; min-width: 176px; padding: 9px 12px; border-radius: 9px; color: var(--forest); font-size: 14px; font-weight: 750; }
+.contact-menu a:hover { background: var(--sage); }
 
 @media (min-width: 1700px) { .hero-photo { object-position: 50% 50%; } }
 @media (max-width: 1120px) {
@@ -438,6 +448,11 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
   .account-actions button:first-child { padding-left: 0; }
   .account-actions button + button { border-left: 1px solid #ffffff60; border-radius: 0; }
   .account-actions button:hover { text-decoration: underline; }
+  .account-greeting { max-width: 205px; }
+  .account-greeting .greeting-full { display: none; }
+  .account-greeting .greeting-short { display: inline-block; max-width: 145px; }
+  .contact-widget { right: 16px; bottom: 16px; }
+  .toast-region { bottom: 78px; }
 }
 @media (max-width: 365px) {
   .account-actions { left: 12px; }
