@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, CircleHelp, MapPin, Menu, MessageCircle, MessagesSquare, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
+import { ArrowUpRight, CircleHelp, MapPin, Menu, MessageCircle, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
 
 const links = [
   ['Trang chủ', '#trang-chu'],
@@ -64,8 +64,14 @@ export function Header({ cartCount, open, account, onNavigate }) {
       <div className="utility-links">
         <span><MapPin size={13} /> TP. Hồ Chí Minh</span><i />
         <div className="language-switcher" ref={languageRef}>
-          <button className="language-trigger" aria-label="Chọn ngôn ngữ, hiện tại Tiếng Việt" aria-expanded={languageOpen} aria-controls="language-options" onClick={() => setLanguageOpen(!languageOpen)}><span className="flag-vn" aria-hidden="true">★</span><span>Tiếng Việt</span></button>
-          {languageOpen && <div className="language-options" id="language-options"><button className="selected" onClick={() => setLanguageOpen(false)}><span className="flag-vn" aria-hidden="true">★</span> Tiếng Việt ✓</button><span className="language-unavailable"><span aria-hidden="true">EN</span> English <small>Sắp có</small></span></div>}
+          <button className="language-trigger" aria-label="Chọn ngôn ngữ, hiện tại Tiếng Việt" aria-expanded={languageOpen} aria-controls="language-options" onClick={() => setLanguageOpen(!languageOpen)}><span className="flag flag-vn" aria-hidden="true">★</span><span>Tiếng Việt</span></button>
+          {languageOpen && <div className="language-options" id="language-options">
+            <button className="selected" onClick={() => setLanguageOpen(false)}><span className="flag flag-vn" aria-hidden="true">★</span>Tiếng Việt</button>
+            <span className="language-unavailable"><span className="flag flag-gb" aria-hidden="true" />English<small>Sắp có</small></span>
+            <span className="language-unavailable"><span className="flag flag-cn" aria-hidden="true">★</span>中文<small>Sắp có</small></span>
+            <span className="language-unavailable"><span className="flag flag-jp" aria-hidden="true" />日本語<small>Sắp có</small></span>
+            <span className="language-unavailable"><span className="flag flag-kr" aria-hidden="true" />한국어<small>Sắp có</small></span>
+          </div>}
         </div>
         <button onClick={() => show('help')}><CircleHelp size={13} /> Hỗ trợ</button>
       </div>
@@ -77,7 +83,7 @@ export function Header({ cartCount, open, account, onNavigate }) {
         <a href="#ho-so-thu-cung" className={active === '#ho-so-thu-cung' ? 'current' : ''} onClick={() => visit('#ho-so-thu-cung')}>Hồ sơ thú cưng</a>
       </nav>
       <div className="header-controls"><div className="nav-actions">
-        <button className="bag-action" aria-label={'Giỏ hàng, ' + cartCount + ' sản phẩm'} onClick={() => show('cart')}><ShoppingBag /><span className="cart-label">Giỏ hàng</span><span className="cart-count">{cartCount}</span></button>
+        <button className="bag-action" aria-label={'Giỏ hàng, ' + cartCount + ' sản phẩm'} onClick={() => show('cart')}><span className="cart-icon"><ShoppingBag /><span className="cart-count">{cartCount}</span></span><span className="cart-label">Giỏ hàng</span></button>
         <button className="menu-toggle" id="menu-toggle" aria-label={menu ? 'Đóng menu' : 'Mở menu'} aria-controls="menu-chinh" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
       </div>
       <div className="account-actions">
@@ -112,20 +118,16 @@ export function ContactWidget() {
       document.removeEventListener('pointerdown', onPointerDown)
     }
   }, [expanded])
-  return <>
-    {expanded && <button className="contact-backdrop" aria-label="Đóng menu liên hệ" onClick={() => setExpanded(false)} />}
-    <div className="contact-widget" ref={widget}>
-    <button ref={toggle} className="contact-toggle" aria-label={expanded ? 'Đóng liên hệ' : 'Mở liên hệ'} aria-controls="contact-menu" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-      <img src="/images/account-welcome-small.webp" alt="" />
+  return <div className="contact-widget" ref={widget}>
+    <button ref={toggle} className={'contact-toggle' + (expanded ? ' expanded' : '')} aria-label={expanded ? 'Đóng liên hệ' : 'Mở liên hệ'} aria-controls="contact-menu" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      {expanded ? <X size={27} /> : <><MessageCircle size={22} /><span>Liên hệ</span></>}
     </button>
     {expanded && <div className="contact-menu" id="contact-menu">
-      <button className="contact-close" aria-label="Đóng menu liên hệ" onClick={() => { setExpanded(false); toggle.current?.focus() }}><X size={18} /></button>
-      <a href="https://m.me/thanh.tu.659437" target="_blank" rel="noopener noreferrer">Messenger <span><MessageCircle size={19} /></span></a>
-      <a href="https://zalo.me/0865059941" target="_blank" rel="noopener noreferrer">Chat trên Zalo <span><MessagesSquare size={19} /></span></a>
-      <a href="tel:0865059941">Gọi điện <span><Phone size={19} /></span></a>
+      <a className="contact-option contact-phone" href="tel:0865059941" aria-label="Gọi 0865059941" data-label="Gọi điện"><Phone size={26} fill="currentColor" /></a>
+      <a className="contact-option contact-zalo" href="https://zalo.me/0865059941" target="_blank" rel="noopener noreferrer" aria-label="Chat trên Zalo" data-label="Zalo"><span>Zalo</span></a>
+      <a className="contact-option contact-messenger" href="https://m.me/thanh.tu.659437" target="_blank" rel="noopener noreferrer" aria-label="Chat trên Messenger" data-label="Messenger"><MessageCircle size={27} /></a>
     </div>}
-    </div>
-  </>
+  </div>
 }
 
 export function ContactLinks() {
