@@ -17,6 +17,8 @@ export function Brand() {
 
 export function Header({ cartCount, open, account, onNavigate }) {
   const [menu, setMenu] = useState(false)
+  const [languageOpen, setLanguageOpen] = useState(false)
+  const languageRef = useRef(null)
   const [active, setActive] = useState(window.location.hash || '#trang-chu')
   useEffect(() => {
     const sync = () => { setActive(window.location.hash || '#trang-chu'); setMenu(false) }
@@ -38,6 +40,18 @@ export function Header({ cartCount, open, account, onNavigate }) {
       document.removeEventListener('focusin', dismiss)
     }
   }, [menu])
+  useEffect(() => {
+    if (!languageOpen) return
+    const dismiss = event => {
+      if (event.key === 'Escape' || (event.type === 'pointerdown' && !languageRef.current?.contains(event.target))) setLanguageOpen(false)
+    }
+    document.addEventListener('keydown', dismiss)
+    document.addEventListener('pointerdown', dismiss)
+    return () => {
+      document.removeEventListener('keydown', dismiss)
+      document.removeEventListener('pointerdown', dismiss)
+    }
+  }, [languageOpen])
   const visit = hash => { setMenu(false); setActive(hash); onNavigate?.(hash) }
   const show = type => { setMenu(false); open(type) }
   return <header>
@@ -47,7 +61,14 @@ export function Header({ cartCount, open, account, onNavigate }) {
     }}>Đi đến nội dung</a>
     <div className="utility"><div className="container flex items-center justify-between">
       <span>Pet Station · TP. Hồ Chí Minh</span>
-      <div className="utility-links"><span><MapPin size={13} /> TP. Hồ Chí Minh</span><i /><button onClick={() => show('help')}><CircleHelp size={13} /> Hỗ trợ</button></div>
+      <div className="utility-links">
+        <span><MapPin size={13} /> TP. Hồ Chí Minh</span><i />
+        <div className="language-switcher" ref={languageRef}>
+          <button className="language-trigger" aria-label="Chọn ngôn ngữ, hiện tại Tiếng Việt" aria-expanded={languageOpen} aria-controls="language-options" onClick={() => setLanguageOpen(!languageOpen)}><span className="flag-vn" aria-hidden="true">★</span><span>Tiếng Việt</span></button>
+          {languageOpen && <div className="language-options" id="language-options"><button className="selected" onClick={() => setLanguageOpen(false)}><span className="flag-vn" aria-hidden="true">★</span> Tiếng Việt ✓</button><span className="language-unavailable"><span aria-hidden="true">EN</span> English <small>Sắp có</small></span></div>}
+        </div>
+        <button onClick={() => show('help')}><CircleHelp size={13} /> Hỗ trợ</button>
+      </div>
     </div></div>
     <div className="container main-nav">
       <Brand />
@@ -56,7 +77,7 @@ export function Header({ cartCount, open, account, onNavigate }) {
         <a href="#ho-so-thu-cung" className={active === '#ho-so-thu-cung' ? 'current' : ''} onClick={() => visit('#ho-so-thu-cung')}>Hồ sơ thú cưng</a>
       </nav>
       <div className="header-controls"><div className="nav-actions">
-        <button className="bag-action" aria-label={'Giỏ hàng, ' + cartCount + ' sản phẩm'} onClick={() => show('cart')}><ShoppingBag />{cartCount > 0 && <span>{cartCount}</span>}</button>
+        <button className="bag-action" aria-label={'Giỏ hàng, ' + cartCount + ' sản phẩm'} onClick={() => show('cart')}><ShoppingBag /><span className="cart-label">Giỏ hàng</span><span className="cart-count">{cartCount}</span></button>
         <button className="menu-toggle" id="menu-toggle" aria-label={menu ? 'Đóng menu' : 'Mở menu'} aria-controls="menu-chinh" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
       </div>
       <div className="account-actions">

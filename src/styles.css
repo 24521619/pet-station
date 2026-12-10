@@ -57,6 +57,15 @@ header { position: sticky; top: 0; z-index: 8; background: var(--white); box-sha
 .utility-links { gap: 18px; }
 .utility-links i { height: 12px; width: 1px; background: var(--sage); opacity: .42; }
 .utility button:hover { text-decoration: underline; }
+.language-switcher { position: relative; }
+.language-trigger { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; font-weight: 750; }
+.flag-vn { display: inline-grid; place-items: center; width: 24px; height: 16px; background: #da251d; color: #ffde00; font-size: 12px; line-height: 1; }
+.language-options { position: absolute; top: calc(100% + 11px); right: 0; z-index: 12; min-width: 170px; padding: 5px; border: 1px solid var(--sand); border-radius: 10px; background: var(--white); color: var(--ink); box-shadow: 0 10px 25px #39262f38; }
+.language-options > * { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+.language-options .selected { background: var(--sage); color: var(--forest); font-weight: 750; }
+.language-unavailable { color: var(--muted); }
+.language-unavailable > span { display: grid; place-items: center; width: 24px; height: 16px; background: #e8e8ee; color: #51515b; font-size: 9px; font-weight: 800; }
+.language-unavailable small { margin-left: auto; font-size: 10px; }
 .main-nav { min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: 29px; font-weight: 750; line-height: 1; letter-spacing: -.055em; white-space: nowrap; }
 .brand b { color: var(--accent); font-weight: inherit; }
@@ -77,12 +86,12 @@ footer .brand b { color: var(--blush); }
 .account-greeting { max-width: 220px; }
 .account-greeting span { overflow: hidden; text-overflow: ellipsis; }
 .nav-actions > button, .icon-button { height: 39px; width: 39px; display: inline-grid; place-items: center; border-radius: 50%; color: var(--forest); }
+.nav-actions > .bag-action { display: inline-flex; width: auto; min-width: 90px; gap: 7px; padding: 0 10px; border-radius: 10px; font-size: 13px; font-weight: 750; }
 .nav-actions > button:hover, .icon-button:hover { background: var(--sand); }
 .nav-actions svg { width: 21px; height: 21px; stroke-width: 1.65; }
 .nav-actions .menu-toggle { display: none; }
 .bag-action { position: relative; }
-.bag-action > span { position: absolute; right: 0; top: 0; background: var(--forest); min-width: 15px; height: 15px; border-radius: 20px; font: 700 10px/15px var(--sans); color: var(--white); }
-.bag-action > span { display: grid; place-items: center; top: -3px; right: -4px; min-width: 18px; height: 18px; padding-inline: 3px; font-size: 10px; line-height: 1; border: 2px solid var(--white); }
+.bag-action > .cart-count { position: absolute; top: -3px; right: -7px; display: grid; place-items: center; min-width: 18px; height: 18px; padding-inline: 3px; border: 2px solid var(--white); border-radius: 20px; background: var(--forest); color: var(--white); font: 700 10px/1 var(--sans); }
 
 .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--sand); }
 .hero-photo { position: absolute; inset: 0; z-index: -1; height: 100%; object-position: 55% center; }
@@ -456,6 +465,9 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
   .account-greeting { max-width: 205px; }
   html { scroll-padding-top: 112px; }
   .account-greeting span { max-width: 145px; }
+  .utility-links { gap: 10px; }
+  .utility-links > button:last-child { font-size: 0; }
+  .utility-links > button:last-child svg { width: 16px; height: 16px; }
   .contact-widget { right: 16px; bottom: 36px; }
   .toast-region { bottom: 78px; }
 }
@@ -463,6 +475,7 @@ footer a:hover, footer button:hover { color: var(--white); text-decoration: unde
   .account-actions { left: 12px; }
   .container { width: calc(100% - 24px); }
   .nav-actions > button { width: 31px; }
+  .nav-actions > .bag-action { min-width: 31px; padding: 0 5px; }
   .search-scopes label > span { padding-inline: 9px; }
   .hero-search-bar label { padding-inline: 7px; }
   .hero-search-bar .hero-query, .hero-search-bar .hero-area { flex-basis: 100%; }
