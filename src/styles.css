@@ -59,16 +59,10 @@ header { position: sticky; top: 0; z-index: 8; background: var(--white); box-sha
 .utility button:hover { text-decoration: underline; }
 .language-switcher { position: relative; }
 .language-trigger { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; font-weight: 750; }
-.utility .flag { position: relative; display: inline-grid; place-items: center; flex: 0 0 24px; width: 24px; height: 16px; overflow: hidden; border: 1px solid #ffffff70; font-size: 12px; line-height: 1; vertical-align: middle; }
-.flag-vn, .flag-cn { background: #da251d; color: #ffde00; }
-.flag-cn { justify-items: start; padding-left: 2px; font-size: 8px !important; }
-.flag-gb { background: linear-gradient(32deg, transparent 43%, #fff 43% 57%, transparent 57%), linear-gradient(-32deg, transparent 43%, #fff 43% 57%, transparent 57%), linear-gradient(90deg, transparent 40%, #fff 40% 60%, transparent 60%), linear-gradient(0deg, transparent 34%, #fff 34% 66%, transparent 66%), #16428a; }
-.flag-gb::after { content: ''; position: absolute; inset: 6px 0; background: #c8102e; }
-.flag-jp, .flag-kr { background: #fff; }
-.flag-jp::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #bc002d; }
-.flag-kr::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(#cd2e3a 50%, #0047a0 50%); transform: rotate(35deg); }
+.utility .flag { display: block; flex: 0 0 24px; width: 24px; height: 16px; border: 1px solid #ffffff70; object-fit: cover; }
 .language-options { position: absolute; top: calc(100% + 11px); right: 0; z-index: 12; min-width: 170px; padding: 5px; border: 1px solid var(--sand); border-radius: 10px; background: var(--white); color: var(--ink); box-shadow: 0 10px 25px #39262f38; }
 .language-options > * { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+.language-options .flag { flex-basis: 30px; width: 30px; height: 20px; border-color: #d4cbd0; }
 .language-options .selected { background: var(--sage); color: var(--forest); font-weight: 750; }
 .language-unavailable { color: var(--muted); }
 .language-unavailable small { margin-left: auto; font-size: 10px; }

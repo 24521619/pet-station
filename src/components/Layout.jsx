@@ -64,13 +64,13 @@ export function Header({ cartCount, open, account, onNavigate }) {
       <div className="utility-links">
         <span><MapPin size={13} /> TP. Hồ Chí Minh</span><i />
         <div className="language-switcher" ref={languageRef}>
-          <button className="language-trigger" aria-label="Chọn ngôn ngữ, hiện tại Tiếng Việt" aria-expanded={languageOpen} aria-controls="language-options" onClick={() => setLanguageOpen(!languageOpen)}><span className="flag flag-vn" aria-hidden="true">★</span><span>Tiếng Việt</span></button>
+          <button className="language-trigger" aria-label="Chọn ngôn ngữ, hiện tại Tiếng Việt" aria-expanded={languageOpen} aria-controls="language-options" onClick={() => setLanguageOpen(!languageOpen)}><img className="flag" src="/flags/vn.svg" alt="" /><span>Tiếng Việt</span></button>
           {languageOpen && <div className="language-options" id="language-options">
-            <button className="selected" onClick={() => setLanguageOpen(false)}><span className="flag flag-vn" aria-hidden="true">★</span>Tiếng Việt</button>
-            <span className="language-unavailable"><span className="flag flag-gb" aria-hidden="true" />English<small>Sắp có</small></span>
-            <span className="language-unavailable"><span className="flag flag-cn" aria-hidden="true">★</span>中文<small>Sắp có</small></span>
-            <span className="language-unavailable"><span className="flag flag-jp" aria-hidden="true" />日本語<small>Sắp có</small></span>
-            <span className="language-unavailable"><span className="flag flag-kr" aria-hidden="true" />한국어<small>Sắp có</small></span>
+            <button className="selected" onClick={() => setLanguageOpen(false)}><img className="flag" src="/flags/vn.svg" alt="" />Tiếng Việt</button>
+            <span className="language-unavailable"><img className="flag" src="/flags/gb.png" alt="" />English<small>Sắp có</small></span>
+            <span className="language-unavailable"><img className="flag" src="/flags/cn.png" alt="" />中文<small>Sắp có</small></span>
+            <span className="language-unavailable"><img className="flag" src="/flags/jp.png" alt="" />日本語<small>Sắp có</small></span>
+            <span className="language-unavailable"><img className="flag" src="/flags/kr.png" alt="" />한국어<small>Sắp có</small></span>
           </div>}
         </div>
         <button onClick={() => show('help')}><CircleHelp size={13} /> Hỗ trợ</button>
