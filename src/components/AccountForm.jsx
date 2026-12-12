@@ -147,11 +147,7 @@ export function AccountForm({ mode, account, finish, guest, activitySummary }) {
           {mode === 'login' && <button type="button" onClick={guest}>Tiếp tục với tư cách khách</button>}</div>}
       </>}
     </div><div className="account-photo">
-      {showWelcomePhoto ? <picture>
-        <source media="(max-width: 680px)" srcSet={photo('account-welcome-small')} />
-        {mode === 'register' && <source media="(max-width: 1050px)" srcSet={photo('account-welcome-tall')} />}
-        <img className="account-illustration" src={photo('account-welcome')} width="960" height="1440" alt="" />
-      </picture> : <img src={photo('hero')} alt="" />}
+      {showWelcomePhoto ? <img className="account-illustration" src="/images/account-welcome-pink.webp" width="1024" height="1536" alt="" /> : <img src={photo('hero')} alt="" />}
     </div></div>
   </main>
 }
