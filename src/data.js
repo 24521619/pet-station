@@ -24,6 +24,10 @@ export const products = [
   { id: 'bowl', unit: 'Dung tích 350 ml', description: 'Bát gốm dùng đựng thức ăn hoặc nước cho bé.', name: 'Bát gốm xanh sage', category: 'Đồ dùng ăn uống', price: 120000, image: 'bowl' },
   { id: 'brush', unit: 'Dài 18 cm', description: 'Lược cầm tay có cán gỗ để chải lông cho chó, mèo.', name: 'Lược chải lông cán gỗ', category: 'Chăm sóc lông', price: 85000, image: 'brush' },
   { id: 'bed', unit: 'Đường kính 50 cm', description: 'Ổ nằm tròn có thành đệm để bé tựa đầu.', name: 'Ổ đệm tròn êm ái', category: 'Đồ dùng nghỉ ngơi', price: 295000, image: 'bed' },
+  { id: 'harness', unit: 'Cỡ S–M', description: 'Đai ngực có thể điều chỉnh để bé đi dạo thoải mái hơn.', name: 'Đai ngực dạo phố', category: 'Phụ kiện dạo chơi', price: 165000, image: 'harness' },
+  { id: 'scratcher', unit: 'Cao 38 cm', description: 'Trụ quấn dây sisal cho mèo cào và vui chơi tại nhà.', name: 'Trụ cào móng cho mèo', category: 'Đồ chơi cho mèo', price: 225000, image: 'scratcher' },
+  { id: 'shampoo', unit: 'Chai 300 ml', description: 'Sữa tắm dịu nhẹ dùng khi vệ sinh lông cho chó, mèo.', name: 'Sữa tắm dịu nhẹ', category: 'Chăm sóc lông', price: 139000, image: 'shampoo' },
+  { id: 'plush-toy', unit: 'Dài 20 cm', description: 'Đồ chơi vải mềm hình xương cho bé ngậm và chơi cùng.', name: 'Xương bông mềm', category: 'Đồ chơi', price: 79000, image: 'plush-toy' },
 ]
 
 export const articles = [
