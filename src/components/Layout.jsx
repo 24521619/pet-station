@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, CircleHelp, MapPin, Menu, MessageCircle, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
+import { ArrowUpRight, CircleHelp, Facebook, Instagram, MapPin, Menu, MessageCircle, ShoppingBag, UserRound, X, Mail, Phone } from 'lucide-react'
 
 const links = [
   ['Trang chủ', '#trang-chu'],
@@ -143,7 +143,14 @@ export function Footer({ open }) {
       <div><Brand /><p>Nền tảng chăm sóc thú cưng toàn diện.</p></div>
       <div><h3>Khám phá</h3>{links.slice(1).map(([name, hash]) => <a key={hash} href={hash}>{name}</a>)}</div>
       <div><h3>Hỗ trợ</h3><a href="#cau-hoi">Câu hỏi thường gặp</a><button onClick={() => open('policy')}>Chính sách đặt lịch</button><button onClick={() => open('profile')}>Hồ sơ thú cưng</button><button onClick={() => open('orders')}>Đơn hàng đã lưu</button></div>
-      <div><h3>Liên hệ</h3><ContactLinks /><span><MapPin size={15} /> TP. Hồ Chí Minh</span></div>
+      <div><h3>Liên hệ</h3><ContactLinks /><span><MapPin size={15} /> TP. Hồ Chí Minh</span>
+        <h4 className="social-heading">Mạng xã hội</h4>
+        <div className="socials" aria-label="Mạng xã hội Pet Station">
+          <a href="https://www.facebook.com/thanh.tu.659437" target="_blank" rel="noopener noreferrer" aria-label="Facebook Pet Station" title="Facebook"><Facebook size={19} /></a>
+          <button type="button" disabled aria-label="Instagram: đang cập nhật liên kết" title="Instagram: đang cập nhật liên kết"><Instagram size={19} /></button>
+          <button type="button" disabled aria-label="TikTok: đang cập nhật liên kết" title="TikTok: đang cập nhật liên kết"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M16.4 2h-3.2v12.7a2.9 2.9 0 1 1-2.5-2.9V8.6a6.1 6.1 0 1 0 5.7 6.1V8.3a8.1 8.1 0 0 0 4.3 1.2V6.3A4.7 4.7 0 0 1 16.4 2Z" /></svg></button>
+        </div>
+      </div>
     </div>
     <div className="footer-base"><span>© 2026 Pet Station</span><a href="#trang-chu">Về đầu trang <ArrowUpRight size={15} /></a></div>
   </div></footer>
