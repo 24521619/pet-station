@@ -124,7 +124,7 @@ export function ContactWidget() {
     </button>
     {expanded && <div className="contact-menu" id="contact-menu">
       <a className="contact-option contact-phone" href="tel:0865059941" aria-label="Gọi 0865059941" data-label="Gọi điện"><Phone size={26} fill="currentColor" /></a>
-      <a className="contact-option contact-zalo" href="https://zalo.me/0865059941" target="_blank" rel="noopener noreferrer" aria-label="Chat trên Zalo" data-label="Zalo"><span>Zalo</span></a>
+      <a className="contact-option contact-zalo" href="https://zalo.me/0865059941" target="_blank" rel="noopener noreferrer" aria-label="Chat trên Zalo" data-label="Zalo"><img src="/zalo.svg" alt="" width="48" height="48" /></a>
       <a className="contact-option contact-messenger" href="https://m.me/thanh.tu.659437" target="_blank" rel="noopener noreferrer" aria-label="Chat trên Messenger" data-label="Messenger"><svg viewBox="0 0 24 24" width="29" height="29" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.15 2 11.27c0 2.74 1.28 5.2 3.32 6.9V22l3.65-2c.96.27 1.98.42 3.03.42 5.52 0 10-4.16 10-9.28C22 6.15 17.52 2 12 2Zm1 12.56-2.55-2.72-5 2.72 5.54-5.88 2.6 2.72 4.95-2.72L13 14.56Z" /></svg></a>
     </div>}
   </div>

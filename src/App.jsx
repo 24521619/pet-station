@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck, CalendarDays, Check, ChevronDown, HeartHandshake, Quote, ReceiptText, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck, CalendarDays, Check, ChevronDown, Heart, HeartHandshake, Quote, ReceiptText, RotateCcw, X } from 'lucide-react'
 import { ContactWidget, Footer, Header } from './components/Layout'
 import { Categories, emptyFilter, ProductCard, SectionTitle, ServiceCard } from './components/Catalog'
 import { Dialogs, Profile } from './components/Dialogs'
@@ -206,7 +206,7 @@ function PetStation({ account, changeAccount, scope }) {
       </>}
       {sectionPage === 'shop' && <>
       <section className="shop-section" id="cua-hang" tabIndex="-1"><div className="container">
-        <SectionTitle title="Đồ dùng cho bé cưng" aside={<button className="text-link" onClick={() => open('cart')}>Xem giỏ hàng <ArrowRight size={16} /></button>} />
+        <SectionTitle title="Đồ dùng cho bé cưng" aside={<div className="shop-actions"><button className="text-link" onClick={() => open('favorites')}><Heart size={17} />Yêu thích ({favorites.length})</button><button className="text-link" onClick={() => open('cart')}>Xem giỏ hàng <ArrowRight size={16} /></button></div>} />
         <div className="product-grid">{products.map(p => <div id={'product-' + p.id} key={p.id} tabIndex="-1"><ProductCard view={() => open('product', p.id)} product={p} favorite={favorites.includes(p.id)} toggle={() => setFavorites(prev => prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id])} add={() => { changeQty(p.id, 1); notify('Đã thêm ' + p.name.toLocaleLowerCase('vi') + ' vào giỏ.', true) }} /></div>)}</div>
       </div></section>
       </>}

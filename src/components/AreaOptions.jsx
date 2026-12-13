@@ -6,8 +6,8 @@ export function AreaOptions({ services }) {
       name, count: services.filter(service => matchesArea(service.area, name)).length,
     }))
     return [true, false].map(available => <optgroup key={String(available)} label={available ? 'Có dịch vụ phù hợp' : 'Chưa có dịch vụ phù hợp'}>
-      {areas.filter(area => Boolean(area.count) === available).map(({ name, count }) =>
-        <option key={name} value={name}>{name} ({count})</option>)}
+      {areas.filter(area => Boolean(area.count) === available).map(({ name }) =>
+        <option key={name} value={name}>{name}</option>)}
     </optgroup>)
   }
   return areaGroups.map(group => <optgroup label={group.label} key={group.label}>
