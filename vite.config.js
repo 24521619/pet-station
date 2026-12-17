@@ -4,5 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { host: 'localhost', port: 5173, strictPort: true },
+  server: {
+  host: true,
+  port: 5173,
+  allowedHosts: ['humanity-framework-wash-sales.trycloudflare.com'],
+},
 })

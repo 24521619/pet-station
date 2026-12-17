@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck, CalendarDays, Check, ChevronDown, Heart, HeartHandshake, Quote, ReceiptText, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck, Check, ChevronDown, Heart, HeartHandshake, Quote, ReceiptText, RotateCcw, X } from 'lucide-react'
 import { ContactWidget, Footer, Header } from './components/Layout'
 import { Categories, emptyFilter, ProductCard, SectionTitle, ServiceCard } from './components/Catalog'
 import { Dialogs, Profile } from './components/Dialogs'
-import { HeroSearch } from './components/HeroSearch'
 import { currentAccount, readAccount, saveSession } from './localAccount'
 import { AccountForm, accountRoutes } from './components/AccountForm'
 import { matchesArea } from './areas'
@@ -40,8 +39,13 @@ const benefits = [
   [HeartHandshake, 'Chăm sóc gần gũi', 'Tôn trọng thói quen của từng bé.'],
 ]
 
+const newProductIds = ['harness', 'scratcher', 'shampoo', 'plush-toy']
+const suggestedServiceIds = ['exam', 'spa-q1', 'spa-tanbinh']
+const newProducts = products.filter(product => newProductIds.includes(product.id))
+const suggestedServices = services.filter(service => suggestedServiceIds.includes(service.id))
+
 const questions = [
-  ['Tôi có thể tìm dịch vụ gần nhà như thế nào?', 'Trên trang chủ, chọn Dịch vụ ở thanh tìm kiếm, nhập nhu cầu của bé rồi chọn khu vực. Danh sách kết quả cho bạn xem giá, thời lượng và cơ sở trước khi đặt lịch.'],
+  ['Tôi có thể tìm dịch vụ gần nhà như thế nào?', 'Nhập nhu cầu của bé vào thanh tìm kiếm ở đầu trang. Trong danh sách kết quả, chọn danh mục Dịch vụ rồi lọc theo khu vực để xem giá, thời lượng và cơ sở trước khi đặt lịch.'],
   ['Tôi xem hoặc hủy lịch hẹn ở đâu?', 'Mở Hồ sơ thú cưng trên thanh điều hướng. Trong Lịch hẹn đã lưu, chọn lịch cần hủy rồi xác nhận. Lịch trong bản trải nghiệm được lưu trên trình duyệt của bạn.'],
   ['Nếu quên mật khẩu thì sao?', 'Chọn Đăng nhập, sau đó chọn Quên mật khẩu. Nhập email và mã khôi phục đã lưu để đặt mật khẩu mới. Nếu vẫn đăng nhập được, bạn có thể cấp lại mã trong mục Tài khoản.'],
 ]
@@ -81,6 +85,7 @@ function PetStation({ account, changeAccount, scope }) {
   const route = Object.keys(accountRoutes).find(key => accountRoutes[key] === hash)
   const privateRoute = route === 'details' || route === 'recovery'
   const page = route && !account && privateRoute ? 'login' : route && account && !privateRoute ? 'details' : route
+  const activeNavHash = page ? null : sectionPage ? hash : '#trang-chu'
   useEffect(() => {
     if (page && route !== page) window.location.replace(accountRoutes[page])
   }, [page, route])
@@ -90,7 +95,12 @@ function PetStation({ account, changeAccount, scope }) {
       setModal(window.location.hash === '#goc-cua-ban' ? { type: 'account' } : null)
     }
     window.addEventListener('hashchange', navigate)
-    return () => window.removeEventListener('hashchange', navigate)
+    const syncHistory = () => setHash(window.location.hash)
+    window.addEventListener('popstate', syncHistory)
+    return () => {
+      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('popstate', syncHistory)
+    }
   }, [])
   useEffect(() => {
     if (page || sectionPage) window.scrollTo({ top: 0, behavior: 'instant' })
@@ -163,8 +173,22 @@ function PetStation({ account, changeAccount, scope }) {
     matchesPrice(s.price, filter.price))
   const hasFilters = Object.values(filter).some(Boolean)
   const reset = () => setFilter(emptyFilter)
+  const renderProduct = product => <div id={'product-' + product.id} key={product.id} tabIndex="-1">
+    <ProductCard product={product} view={() => open('product', product.id)}
+      favorite={favorites.includes(product.id)}
+      toggle={() => setFavorites(prev => prev.includes(product.id)
+        ? prev.filter(id => id !== product.id)
+        : [...prev, product.id])}
+      add={() => {
+        changeQty(product.id, 1)
+        notify('Đã thêm ' + product.name.toLocaleLowerCase('vi') + ' vào giỏ.', true)
+      }} />
+  </div>
+  const renderService = service => <ServiceCard key={service.id} service={service}
+    view={() => open('service', service.id)} book={() => open('booking', service.id)} />
+
   return <div id="trang-chu">
-    <Header cartCount={Object.values(cart).reduce((a, b) => a + b, 0)} open={open} account={account} onNavigate={target => { if (target === '#dich-vu') reset() }} />
+    <Header cartCount={Object.values(cart).reduce((a, b) => a + b, 0)} open={open} account={account} activeNavHash={activeNavHash} onSearch={startSearch} onNavigate={target => { if (target === '#dich-vu') reset() }} />
     {page ? <AccountForm key={page} mode={page} account={account}
       activitySummary={[[Object.values(cart).reduce((sum, n) => sum + n, 0), 'sản phẩm trong giỏ'], [bookings.length, 'lịch hẹn'], [favorites.length, 'mục yêu thích'], [orders.length, 'đơn hàng'], [Array.isArray(profile) ? profile.length : profile.name ? 1 : 0, 'hồ sơ thú cưng']].filter(([n]) => n).map(([n, label]) => n + ' ' + label).join(', ')}
       finish={async (next, transfer) => {
@@ -186,28 +210,32 @@ function PetStation({ account, changeAccount, scope }) {
           <div className="hero-kicker"><span />THÚ Y · LÀM ĐẸP · MUA SẮM</div>
           <h1 id="hero-heading">Yêu thương trọn vẹn,<br /><em>chăm sóc tận tâm.</em></h1>
           <p>Mọi điều bé cưng cần — từ chăm sóc sức khỏe, làm đẹp đến mua sắm — đều có tại Pet Station.</p>
-          <button className="button secondary hero-book" onClick={() => open('booking')}><CalendarDays size={16} />Đặt lịch cho bé</button>
-          <HeroSearch onSearch={startSearch} />
+          <button className="button primary hero-book" onClick={() => open('booking')}>Đặt lịch ngay <ArrowRight size={19} aria-hidden="true" /></button>
         </div></div>
       </section>
-      <Categories choose={choose} aside={<div className="category-actions">
-        <a className="text-link" href="#dich-vu">Khám phá dịch vụ <ArrowRight size={15} /></a>
-        <button className="button secondary" onClick={() => open('booking', hasFilters && filtered.length === 1 ? filtered[0].id : undefined)}><CalendarDays size={16} />Đặt lịch ngay</button>
-      </div>} />
+      <Categories choose={choose} aside={<a className="text-link" href="#dich-vu">Khám phá dịch vụ <ArrowRight size={15} /></a>} />
+      <section className="shop-section home-new-products"><div className="container">
+        <SectionTitle title="Sản phẩm mới" aside={<a className="text-link" href="#cua-hang">Xem cửa hàng <ArrowRight size={15} /></a>} />
+        <div className="product-grid">{newProducts.map(renderProduct)}</div>
+      </div></section>
+      <section className="container section-services home-suggestions">
+        <SectionTitle title="Gợi ý cho bé" aside={<a className="text-link" href="#dich-vu">Xem tất cả dịch vụ <ArrowRight size={15} /></a>} />
+        <div className="service-grid">{suggestedServices.map(renderService)}</div>
+      </section>
       </>}
       {sectionPage === 'services' && <>
       <section className="container section-services" id="dich-vu" tabIndex="-1">
         <SectionTitle title={hasFilters ? 'Dịch vụ phù hợp' : 'Tất cả dịch vụ'} aside={hasFilters &&
           <button className="text-link" onClick={reset}><RotateCcw size={15} />Xóa bộ lọc</button>} />
         {hasFilters && <p className="filter-summary" aria-live="polite">{filtered.length} dịch vụ{filter.type ? ' · ' + categoryName(filter.type) : ''}{filter.area ? ' · ' + filter.area : ''}{filter.price ? ' · ' + priceRanges[filter.price] : ''}</p>}
-        <div className="service-grid">{filtered.map(s => <ServiceCard key={s.id} service={s} view={() => open('service', s.id)} book={() => open('booking', s.id)} />)}</div>
+        <div className="service-grid">{filtered.map(renderService)}</div>
         {!filtered.length && <div className="empty-state"><p>Chưa có dịch vụ khớp các lựa chọn của bạn.</p><button className="button secondary" onClick={reset}>Xem tất cả dịch vụ</button></div>}
       </section>
       </>}
       {sectionPage === 'shop' && <>
       <section className="shop-section" id="cua-hang" tabIndex="-1"><div className="container">
         <SectionTitle title="Đồ dùng cho bé cưng" aside={<div className="shop-actions"><button className="text-link" onClick={() => open('favorites')}><Heart size={17} />Yêu thích ({favorites.length})</button><button className="text-link" onClick={() => open('cart')}>Xem giỏ hàng <ArrowRight size={16} /></button></div>} />
-        <div className="product-grid">{products.map(p => <div id={'product-' + p.id} key={p.id} tabIndex="-1"><ProductCard view={() => open('product', p.id)} product={p} favorite={favorites.includes(p.id)} toggle={() => setFavorites(prev => prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id])} add={() => { changeQty(p.id, 1); notify('Đã thêm ' + p.name.toLocaleLowerCase('vi') + ' vào giỏ.', true) }} /></div>)}</div>
+        <div className="product-grid">{products.map(renderProduct)}</div>
       </div></section>
       </>}
       {!sectionPage && <>
